@@ -77,12 +77,19 @@ const GrnOverviewTab = ({ grn, onRefresh }) => {
         setForm(p => ({ ...p, currencyId: id, exchangeRate: cur ? String(cur.exchangeRate ?? 1) : '1' }));
     };
 
+    // Invoice Date is required when an Invoice No is entered, except for an older GRN saved with the same Invoice No and no date
+    const formInvoiceNo = (form.invoiceNo || '').trim();
+    const invoiceDateRequired = !!formInvoiceNo
+        && (!!grn.invoiceDate || formInvoiceNo !== (grn.invoiceNo || '').trim());
+
     const save = () => {
-        if (!form.grnDate)                                      { setError('GRN Date is required.');             return; }
+        if (!form.grnDate)                                     { setError('GRN Date is required.');             return; }
         if (!poLinked && !form.supplierId)                      { setError('Supplier is required.');             return; }
         if (!poLinked && !form.currencyId)                      { setError('Currency is required.');             return; }
         if (!poLinked && (!form.exchangeRate || Number(form.exchangeRate) <= 0))
                                                                 { setError('Exchange rate must be greater than 0.'); return; }
+        // 2026-11-22a: an Invoice No needs its Invoice Date. A GRN that already has that same Invoice No and no date (older GRNs) stays editable.
+        if (invoiceDateRequired && !form.invoiceDate)           { setError('Invoice Date is required when an Invoice No is entered.'); return; }
         setError(''); setSaving(true);
         fetch(`${variables.API_URL}grn/save`, {
             method: 'POST', headers: authHeaders(),
@@ -236,7 +243,7 @@ const GrnOverviewTab = ({ grn, onRefresh }) => {
                         <input className="pf-input" type="text" name="invoiceNo" value={form.invoiceNo} onChange={handle} placeholder="Supplier invoice #" />
                     </div>
                     <div style={field}>
-                        <label style={lbl}>Invoice Date</label>
+                        <label style={lbl}>Invoice Date {invoiceDateRequired && <span className="req">*</span>}</label>
                         <input className="pf-input" type="date" name="invoiceDate" value={form.invoiceDate} onChange={handle} />
                     </div>
                 </div>

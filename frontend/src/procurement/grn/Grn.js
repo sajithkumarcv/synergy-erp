@@ -205,6 +205,7 @@ const GrnForm = ({ onClose, onSaved }) => {
         if (!f.grnDate)                                e.grnDate      = 'GRN Date is required.';
         if (f.receivedDate && f.receivedDate < f.grnDate)
                                                        e.receivedDate = 'Received Date cannot be before GRN Date.';
+        if (f.invoiceNo.trim() && !f.invoiceDate)      e.invoiceDate  = 'Invoice Date is required when an Invoice No is entered.';
         if (!f.currencyId)                             e.currencyId   = 'Currency is required.';
         if (!f.exchangeRate || Number(f.exchangeRate) <= 0)
                                                        e.exchangeRate = 'Exchange rate must be greater than 0.';
@@ -481,8 +482,9 @@ const GrnForm = ({ onClose, onSaved }) => {
                             <input className="pf-input" type="text" name="invoiceNo" value={form.invoiceNo} onChange={handle} placeholder="Supplier invoice #" />
                         </div>
                         <div className="pf-field">
-                            <label>Invoice Date</label>
-                            <input className="pf-input" type="date" name="invoiceDate" value={form.invoiceDate} onChange={handle} />
+                            <label>Invoice Date {form.invoiceNo.trim() && <span className="req">*</span>}</label>
+                            <input className={`pf-input${errors.invoiceDate ? ' pf-input-err' : ''}`} type="date" name="invoiceDate" value={form.invoiceDate} onChange={handle} />
+                            <FieldErr msg={errors.invoiceDate} />
                         </div>
                     </div>
 
@@ -667,6 +669,7 @@ const Grn = () => {
                                 <Th col="JobId">Job</Th>
                                 <Th col="DoNo">D.O. No</Th>
                                 <Th col="InvoiceNo">Invoice</Th>
+                                <Th col="InvoiceDate">Invoice Date</Th>
                                 <Th col="Status">Status</Th>
                                 <Th col="TotalAmount">Total</Th>
                                 <th>Actions</th>
@@ -674,7 +677,7 @@ const Grn = () => {
                         </thead>
                         <tbody>
                             {rows.length === 0 && !loading ? (
-                                <tr><td colSpan={10} className="po-empty">No GRNs found. Use the filters or create a new GRN.</td></tr>
+                                <tr><td colSpan={11} className="po-empty">No GRNs found. Use the filters or create a new GRN.</td></tr>
                             ) : rows.map(r => {
                                 const statusCfg = statusBadgeCfg(getStatusConfig('GRN', r.status));
                                 return (
@@ -694,6 +697,7 @@ const Grn = () => {
                                         </td>
                                         <td data-label="D.O. No"><span style={{ fontFamily: 'Courier New', fontSize: 12 }}>{r.doNo || '—'}</span></td>
                                         <td data-label="Invoice"><span style={{ fontFamily: 'Courier New', fontSize: 12 }}>{r.invoiceNo || '—'}</span></td>
+                                        <td data-label="Invoice Date">{r.invoiceDate ? fmtDate(r.invoiceDate) : <span style={{ color: '#94a3b8' }}>—</span>}</td>
                                         <td data-label="Status">
                                             <span className="po-status-badge" style={{ background: statusCfg.bg, color: statusCfg.color }}>
                                                 <span className="po-status-dot" style={{ background: statusCfg.dot }} />
