@@ -19,7 +19,7 @@ const PAYMENT_MODES = ['Bank Transfer', 'Cheque', 'Cash', 'Letter of Credit (LC)
 const PAGE_SIZES = [50, 100, 200, 500, 1000];
 const DEFAULT_FILTERS = {
     searchText: '', categoryId: '', supplierType: '', currencyId: '',
-    paymentTermsId: '', isActive: '',
+    paymentTermsId: '', isActive: '', isApprovedVendor: '',
 };
 
 const SortIcon = ({ col, sortCol, sortDir }) => {
@@ -359,6 +359,7 @@ const SupplierList = () => {
         if (af.currencyId)        q.set('currencyId',    af.currencyId);
         if (af.paymentTermsId)    q.set('paymentTermsId', af.paymentTermsId);
         if (af.isActive !== '')   q.set('isActive',      af.isActive);
+        if (af.isApprovedVendor)  q.set('isApprovedVendor', af.isApprovedVendor);
         fetch(`${variables.API_URL}supplier/search?${q}`, { headers: authHeaders() })
             .then(r => r.json())
             .then(res => { setRows(res.data || []); setTotalRows(res.totalRows || 0); setTotalPages(res.totalPages || 1); })
@@ -382,6 +383,7 @@ const SupplierList = () => {
         registerFilters('supplier', {
             searchText:     { label: 'Search',        type: 'text',   placeholder: 'Name, code, mobile, VAT…' },
             isActive:       { label: 'Status',        type: 'radio',  options: [{ value: '', label: 'All' }, { value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }] },
+            isApprovedVendor: { label: 'Approval',    type: 'radio',  options: [{ value: '', label: 'All' }, { value: 'true', label: 'Approved' }, { value: 'false', label: 'Not Approved' }] },
             categoryId:     { label: 'Category',      type: 'select', placeholder: 'All Categories', options: [] },
             supplierType:   { label: 'Supplier Type', type: 'text',   placeholder: 'e.g. Manufacturer' },
             currencyId:     { label: 'Currency',      type: 'select', placeholder: 'All Currencies', options: [] },
@@ -395,6 +397,7 @@ const SupplierList = () => {
         updateFilterDefs('supplier', {
             searchText:     { label: 'Search',        type: 'text',   placeholder: 'Name, code, mobile, VAT…' },
             isActive:       { label: 'Status',        type: 'radio',  options: [{ value: '', label: 'All' }, { value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }] },
+            isApprovedVendor: { label: 'Approval',    type: 'radio',  options: [{ value: '', label: 'All' }, { value: 'true', label: 'Approved' }, { value: 'false', label: 'Not Approved' }] },
             categoryId:     { label: 'Category',      type: 'select', placeholder: 'All Categories', options: supplierCategories.map(c => ({ value: String(c.supplierCategoryId), label: c.categoryName })) },
             supplierType:   { label: 'Supplier Type', type: 'text',   placeholder: 'e.g. Manufacturer' },
             currencyId:     { label: 'Currency',      type: 'select', placeholder: 'All Currencies', options: currencies.map(c => ({ value: String(c.id), label: c.name })) },
@@ -416,6 +419,7 @@ const SupplierList = () => {
                 if (applied.currencyId)      q.set('currencyId',     applied.currencyId);
                 if (applied.paymentTermsId)  q.set('paymentTermsId', applied.paymentTermsId);
                 if (applied.isActive !== '') q.set('isActive',       applied.isActive);
+                if (applied.isApprovedVendor) q.set('isApprovedVendor', applied.isApprovedVendor);
                 const res = await fetch(`${variables.API_URL}supplier/search?${q}`, { headers: authHeaders() }).then(r => r.json());
                 all.push(...(res.data || []));
                 pages = res.totalPages || 1;

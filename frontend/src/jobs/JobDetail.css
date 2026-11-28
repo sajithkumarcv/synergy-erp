@@ -86,6 +86,25 @@
 .jd-dropdown-item-active { background:var(--primary-light,#dbeafe);color:var(--primary,#1e40af);font-weight:600; }
 .jd-dropdown-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
 
+/* ── Approval strip: Job → Budget → BOM ── */
+.jd-appr-strip { display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin-bottom:10px; }
+.jd-appr-box   { display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:8px;border:1.5px solid;font-size:12px;cursor:pointer;transition:filter .15s;text-align:left; }
+.jd-appr-box:hover:not(:disabled) { filter:brightness(.96); }
+.jd-appr-box:disabled { cursor:default; }
+.jd-appr-label { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.75; }
+.jd-appr-text  { font-size:13px;font-weight:700; }
+.jd-appr-note  { font-size:11px;opacity:.8; }
+.jd-appr-arrow { align-self:center;color:var(--side-text,#94a3b8); }
+.jd-appr-ok    { background:#d1fae5;color:#065f46;border-color:#10b981; }
+.jd-appr-wait  { background:#fef3c7;color:#92400e;border-color:#f59e0b; }
+.jd-appr-bad   { background:#fee2e2;color:#991b1b;border-color:#ef4444; }
+.jd-appr-none  { background:#f1f5f9;color:#475569;border-color:#cbd5e1; }
+@media (max-width: 768px) {
+  .jd-appr-strip { flex-direction:column;gap:6px; }
+  .jd-appr-box   { min-height:40px;flex-wrap:wrap; }
+  .jd-appr-arrow { display:none; }
+}
+
 /* ── KPI strip ── */
 .jd-kpi-strip { display:flex;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--side-border,#d4dce9);border-radius:8px;padding:12px 20px;margin-bottom:14px; }
 .jd-kpi { display:flex;flex-direction:column;gap:3px;padding:0 16px; }

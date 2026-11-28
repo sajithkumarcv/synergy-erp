@@ -18,6 +18,7 @@ import AdditionalJobsTab  from './tabs/AdditionalJobsTab';
 import JobBudgetTab       from './tabs/JobBudgetTab';
 import HistoryTab         from './tabs/HistoryTab';
 import JobReportModal from './JobReportModal';
+import JobStatusStrip from './JobStatusStrip';
 import AlertModal from '../common/AlertModal';
 import './JobDetail.css';
 
@@ -30,7 +31,7 @@ const JobDetailPage = () => {
     const { jobId }    = useParams();
     const navigate     = useNavigate();
     const currentUser  = useCurrentUser();
-    const { canDo }    = usePermission();
+    const { canDo, hasMenu } = usePermission();
     const { baseCurrencyCode } = useLookup();
 
     const [job,          setJob]         = useState(null);
@@ -363,24 +364,6 @@ const JobDetailPage = () => {
                         {status.label}
                     </span>
 
-                    {/* Approval status badge */}
-                    {job.approvalStatus && (() => {
-                        const APPR = {
-                            Draft:           { label: 'Draft',            color: '#475569', bg: '#f1f5f9', dot: '#94a3b8' },
-                            PendingApproval: { label: 'Pending Approval', color: '#92400e', bg: '#fef3c7', dot: '#f59e0b' },
-                            Approved:        { label: 'Job Approved',     color: '#065f46', bg: '#d1fae5', dot: '#10b981' },
-                            Rejected:        { label: 'Rejected',         color: '#991b1b', bg: '#fee2e2', dot: '#ef4444' },
-                        };
-                        const as = APPR[job.approvalStatus] || APPR.Draft;
-                        return (
-                            <span className="jd-status-btn" title="Job order approval status"
-                                style={{ background: as.bg, color: as.color, borderColor: as.dot, cursor: 'default' }}>
-                                <span className="jd-status-dot" style={{ background: as.dot }} />
-                                {as.label}
-                            </span>
-                        );
-                    })()}
-
                     {canDo('/jobs', 'PRINT') && (
                         <button
                             className="jd-edit-btn"
@@ -442,6 +425,16 @@ const JobDetailPage = () => {
                     )}
                 </div>
             </div>
+
+            {/* APPROVAL STRIP — Job → Budget → BOM */}
+            <JobStatusStrip
+                jobId={job.jobId}
+                approvalStatus={job.approvalStatus}
+                refreshKey={activeTab}
+                onOpenJobApproval={visibleTabs.some(t => t.key === 'approval') ? () => setActiveTab('approval') : null}
+                onOpenBudget={visibleTabs.some(t => t.key === 'budget') ? () => setActiveTab('budget') : null}
+                onOpenBom={hasMenu('/bom') ? (bomId) => navigate(bomId ? `/bom/${bomId}` : '/bom') : null}
+            />
 
             {/* KPI STRIP */}
             <div className="jd-kpi-strip">
