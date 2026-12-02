@@ -1,0 +1,175 @@
+# Synergy release notes (newest first)
+
+## Delivery of 2026-12-01 (India and UAE) - prepared, not delivered
+
+| | India | UAE |
+|---|---|---|
+| Database | SYNERPINDIA | SYNERPUAE |
+| Last patch before | 0002 (on the 01 Dec backup) | 0002 (on the 01 Dec backup) |
+| 1. company data file | `1_INDIA_data.sql`: 0013, 0022 | `1_UAE_data.sql`: 0014 |
+| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030 | the same |
+| 3. company file | `3_INDIA_service_stock.sql`: 0018 | none |
+| API build | not built yet | not built yet |
+| Web build | not built yet | not built yet |
+
+**Before running:** back up the database. The backup is the complete way to undo a patch.
+**After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
+
+### 0030 Stock transfer actions (both)
+- **Fault:** the Stock Transfer menu had no Add / Edit / View actions in either company database (and on SYNERP), so no user, not even Admin, saw "New Transfer" or could edit a draft transfer.
+- **Fix:** the three actions are added. Add and Edit go to ADMIN and to the roles that can open the menu and add issue notes (PROC_OFF, PROC_MGR, SR_PROJ_MNGR_L2, DEPT_HEAD, STORE_01); View to every role that opens the menu. A grant switched off by hand is not touched.
+- **Tested:** SYNERP, 02 Dec: New Transfer and Edit / Delete on a draft transfer show for Sajith; a view-only user gets no Add.
+
+### 0029 Saves that fail half way leave nothing behind (both)
+- **Fault:** found in the screen test: a subcontract order saved with a refused component stayed as an empty draft order. The same pattern was in material out, BOM copy and BOM from budget.
+- **Fix:** header and lines are saved in one transaction in `sp_SaveSubcontractOrder`, `sp_SaveMaterialOut`, `sp_CopyBom`, `sp_GenerateBomFromBudget`.
+- **Tested:** subcontract order and BOM copy refused with nothing left behind; material out and BOM from budget use the same change, not exercised.
+
+### 0028 Data correction, India: receipt prices (accounts approval)
+- **Fault:** five purchase orders were revised on 21 Sep after receipt; 7 receipt lines and the stock kept the old price.
+- **Fix:** the system's revaluation moves stock value and, where already issued, job cost to the revised price: INR +26,098.98 in total. Receipt documents are not edited, so a comparison of receipt price with order price still lists them.
+- **Tested:** script run on SYNERP with a trial line (revalued once; second run changed nothing), rolled back. Not run on the India copy.
+
+### 0027 Data correction, India: goods items
+- The two service items still flagged stockable (`5438`, `558455`) are cleared in `3_INDIA_service_stock.sql`.
+- 35 items on the client sheet "Change to goods" become Material (33) or Equipment (2) and are marked stockable. 24 of them hold stock, which is not touched. New receipts of them add stock.
+- **Tested:** script text run on SYNERP with trial items, rolled back. Not run on the India copy.
+
+### 0026 Approval messages (both)
+- A dash saved with the wrong encoding showed as strange characters in "Auto-approved - submitter cleared all levels."
+
+### 0025 Inactive items (both)
+- **Fault:** the database accepted an inactive item on new documents.
+- **Fix:** a new line, a changed item or a higher quantity is refused on BOM, job budget, purchase request, purchase order, issue request, issue note, stock added by adjustment, manual stock receipt and subcontract. Receipt of an existing order, returns, transfers and write-off still work.
+- **Tested:** 23 cases on SYNERP, rolled back.
+
+### 0024 Unit changes blocked (both, needs 0016)
+- **Fault:** several screens accepted a unit that the stock routines do not convert (transfer, reservation for issue requests, subcontract, approval of an issue return). The unit list, item conversions and job budget units could be changed in ways that re-read saved quantities.
+- **Fix:** database checks on new lines and on lines whose unit or item changes.
+  - issue note, adjustment, stock receipt, job budget: item unit, or a unit with a conversion
+  - stock transfer, issue request, subcontract: item unit only
+  - issue return = unit of the issue line; return to vendor = unit of the goods receipt line; material out = unit of the component
+  - issue request from a BOM line: that line must be in the item unit, and its unit stays while requested
+  - issue return approved on the approval screen now converts to the item unit
+  - job budget: a quantity is no longer added to a line kept in another unit
+  - conversion: only towards the item unit; cannot be removed while a line uses the unit; factor locked after a posted receipt, issue, adjustment, goods receipt or vendor return
+  - unit list: a used unit keeps its code and name and cannot be deleted
+- **Users notice:** such an entry is refused with the item and the unit to use. Existing lines can still be saved unchanged.
+- **Data:** none changed. Checked 01 Dec on both company copies: no existing transfer, request, return or vendor return line breaks the new rules.
+- **Tested:** 55 cases on SYNERP, rolled back (54 passed; the 55th, budget import of a line kept in another unit, gives the right message and fails only because the test wraps it in its own transaction). Screen test on SYNERP 01 Dec passed for stock adjustment, issue request, item conversion, unit list, issue note, issue return (line only) and return to vendor (line only). Not screen tested: BOM unit lock, job budget, stock transfer, subcontract, approval posting of an issue return.
+
+### 0022 Data correction, India: item 10030
+- "Flat Washer M20 HDG 10.9 Black" made active and saleable: it was inactive while approved request PR-26-0719 (240) waited to be ordered.
+- **Undo:** set the item inactive again (changed row is marked `DATA_FIX_20261201`).
+
+### 0021 Stock value speed (both, needs 0006 and 0007)
+- **Why:** with 0006 / 0007 alone the dashboard stock value took about 200 seconds on India data and the largest job stock list 28 seconds; the app stops waiting after 30.
+- **Fix:** the receipt batches are worked out once instead of once per item. Figures are unchanged.
+- **Screens:** Dashboard, Stock Balance, Stock by Job, Stock Transfer, issue from job stock, stock alerts.
+- **Check:** the dashboard and Stock Balance open within a few seconds.
+- **Undo:** restore the view `VW_STOCK_FIFO_ITEM` and the three procedures from the backup.
+
+### 0020 A new currency can be added (both)
+- **Why:** adding a currency on the Admin screen always failed: the new row got no ID number.
+- **Users notice:** a currency can be added. Name and code are required; a name or code already in use is refused with a message.
+- **Check:** add a test currency, then set it inactive.
+- **Undo:** restore `sp_AdminCurrencySave` from the backup.
+
+### 0019 Job type, job currency, job type settings and base currency locked (both; screen test passed 01 Dec)
+- **Why:** all four could be changed after records depended on them.
+- **Users notice:** the job type is read only after the job is created. The job currency cannot change once the job has an order value, advance, amounts or documents (a wrong currency on a job with only an order value: save order value and advance as 0, then change). The three job type settings cannot change while jobs of that type exist. The base currency flag and code cannot change once documents exist.
+- **Not locked:** exchange rates; names, symbols and other settings.
+- **Screens:** job edit, job Overview finance, Admin currency and job type.
+- **Check:** on a job with a purchase request, change the currency in the Overview finance edit - refused with a message.
+- **Undo:** drop `TR_Job_UsedLock`, `TR_JobType_SettingLock`, `TR_Currency_BaseLock` and `fn_JobUse`.
+
+### 0018 Data correction, India: service stock (after 0017)
+- Stock of 38 service and subcontract items taken out: INR 18,092,748 (ledger rows of type SVC-CORR; history stays).
+- A Service Receipt is created for each GRN that received them (142 GRNs); PO quantities are not changed.
+- **Accounts:** about INR 209,997 of this is on an in-house job and will then be in no job's cost.
+- **Left as stock until the client answers:** items that look like goods or need confirmation (INR 1,131,932).
+- **Undo:** backup.
+
+### 0017 Service items add no stock (both)
+- **Why:** GRN put service and subcontract work into inventory.
+- **Users notice:** the GRN screen warns that no stock is added; receiving creates a Service Receipt linked to the GRN; cancelling the GRN cancels it; it cannot be cancelled by itself and is not offered again for supplier invoicing; a manual Service Receipt cannot exceed the PO quantity left; a service item cannot be adjusted or transferred into stock.
+- **Also:** an item's type can be corrected from service to goods at any time, goods to service only without stock. The GRN line warning for a missing unit conversion now reaches the screen.
+- **Check:** receive a GRN with a service item: no stock, a Service Receipt appears.
+- **Undo:** restore the changed procedures from the backup and drop `TR_StockLedger_NoServiceStock`.
+
+### 0016 Item and unit data locked once used (both; screen test passed 01 Dec)
+- **Why:** units and items could be changed after documents and stock used them, so old quantities read in another unit.
+- **Users notice:** base unit change refused for a used item; PR, PO and GRN lines must keep the unit of the line they come from; a used conversion or item cannot be removed; BOM import does not merge another unit.
+- **Screens:** Item, BOM, PR, PO, GRN.
+- **Check:** change the base unit of an item on a PO - it must be refused.
+- **Not changed:** item budget header. Job type and currency: see 0019.
+- **Undo:** drop the six `*Lock` triggers and `fn_ItemUnitUse`; restore `sp_DeleteItem` and `sp_ImportBomDetail` from the backup.
+
+### 0015 Wrong unit refused at entry (both)
+- **Why:** a unit without conversion was accepted on BOM, PR and PO and refused only at GRN.
+- **Users notice:** such a line is refused when added or when its unit or item is changed; existing lines can still be saved unchanged. A request or order cannot be raised from a wrong line, and a BOM holding one cannot be copied. In UAE this includes the lines of draft PR-26-0015 and the "Set" line on PR-26-0153. In India (after 0013): 33 BOM lines and 14 request lines need the unit or a conversion first.
+- **Check:** add a PR line in a unit with no conversion - refused.
+- **Undo:** drop `TR_BomDetail_UomCheck`, `TR_PrLine_UomCheck`, `TR_PoLine_UomCheck`.
+
+### 0014 Data correction, UAE
+| Correction | Rows on the 01 Dec backup |
+|---|---|
+| Goods items set to stockable | 309 |
+| Wire items 161006-161027 made active, purchasable, saleable | 22 |
+| Machine hire item set to not stockable | 1 |
+| Counting-unit conversions EA / NOS / PCS (1 = 1) | 7 |
+| Supplier countries corrected | 439 |
+| Supplier addresses corrected | 440 |
+- Confirmed on 2026-12-01: EA, NOS and PCS are the same counting unit (1 = 1).
+- **Left for a decision:** 19 unit lines (see `SYNERPUAE_units_to_decide.csv`); supplier 2117 "Al Hilal".
+- **Undo:** backup. Changed rows are marked `DATA_FIX_20261201`.
+
+### 0013 Data correction, India
+| Correction | Rows on the 01 Dec backup |
+|---|---|
+| Goods items set to stockable | 645 |
+| Real services set to not stockable | 5 |
+| PO-26-0096 and PO-26-0097 marked received (service receipts of 25 Aug) | 2 lines |
+| Copper wire items changed from Numbers to metres (no stock) | 24 |
+| Item 137580 back to metres (100 metres received) | 1 |
+| Counting-unit conversions EA / NOS / PCS (1 = 1) | 57 |
+| BOM lines given the same counting unit as their PR lines | 28 |
+- Confirmed on 2026-12-01: EA, NOS and PCS are the same counting unit (1 = 1).
+- **Left for a decision:** unit lines that need a true quantity (see `SYNERPINDIA_units_to_decide.csv`); GRN price against PO price on 24 old lines (INR 35,395.50).
+- **Undo:** backup. Changed rows are marked `DATA_FIX_20261201`.
+
+### 0012 Budget header on in-house jobs
+- Several open in-house jobs may use one budget header. Screen: job edit (header now optional). Needs 0011.
+
+### 0011 Issue takes stock from the job that holds it
+- **Why:** stock showed Available 0 when bought under another in-house job.
+- **Users notice:** quantity held in two in-house jobs needs one issue note per job.
+- **Check:** open an issue note and pick an item bought under an in-house job - the quantity shows.
+
+### 0010 GRN invoice date
+- Invoice date required when an invoice number is entered. Older GRNs stay editable.
+
+### 0009 / 0008 / 0007 / 0006 / 0005 Issue and stock value by FIFO batch
+- Issue item list (Include in Costing) shows only items with stock.
+- A job's own stock is no longer reduced by store issues.
+- Stock value, job stock cost, transfer list and stock alerts use FIFO receipt batches; an issue line is split by batch.
+- **Users notice:** stock values on Stock Balance and the dashboard can differ from before (batch cost instead of one average).
+
+### 0004 Supplier approval task
+- Finance gets a task when a supplier needs approval. A bulk supplier import makes one task per finance user per supplier.
+
+### 0003 Closed-job budgets
+- Budget changes on closed jobs are refused; the Budget tab is read only there.
+
+### API and web changes (same delivery)
+- Items: the API now checks the Add / Edit / Delete rights; the item page hides Edit and Add buttons without the right. Tested 02 Dec with a view-only user (`shamal.walunj`, SYNERP): edit, add, import, delete, conversion and spec all refused with a message; reading works; no Edit or Add button shown. India 6 and UAE 2 active users lose item editing.
+- Issue note Overview shows the total cost.
+- Refusal pop-ups are titled "Not Saved" instead of "Required Information Missing".
+- Stock adjustment lines: long messages wrap and the Save button stays visible.
+- Item screen and item import: "Stockable" follows the item type; blank flags in the import mean Yes.
+- Supplier and customer address: country starts blank.
+- Job edit: budget header optional; job type read only.
+- Admin currency and job type: the refusal reason is shown (0019).
+- Service Receipt status change: the refusal reason is shown instead of "Error changing status." (0017).
+- GRN screens: invoice date; Supplier list: approval filter; Job page: approval strip.
+- Issue note and stock screens for the FIFO patches above.

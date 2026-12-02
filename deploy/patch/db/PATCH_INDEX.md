@@ -1,19 +1,51 @@
 # Synergy patch register (matches proj.TBL_DB_PATCH)
 
 From 2026-11-18 only: every new DB patch is a numbered file in this folder, records itself in ``proj.TBL_DB_PATCH`` (number, date, user), and is listed here. No old data is back-filled in any database.
-SYNERP's ledger holds only the original 0000-0002; the next number is 0003.
+SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029 and 0030 (2026-12-01); the next number is 0031.
 
 ## Procedure for every delivery
-1. Next free number, ``NNNN_short_name.sql``. First batch fails if the ledger table is missing; last batch inserts the ledger row (pattern: ``template_patch.sql``).
+1. Next free number, ``NNNN_short_name.sql``. First batch fails if the ledger table is missing; last batch inserts the ledger row (pattern: ``template_patch.sql``). From 0003 the row is written only if no batch failed and the patch's own check passes.
 2. List it in the table below in the same commit; run the same file on SYNERP.
-3. Every delivery has a release note (delivery date, database, last patch before and after, builds, plain-words changes). Layout: the base repo's ``deploy/patch/RELEASE_NOTE_TEMPLATE.md``.
-4. After a delivery to India / UAE: read their ledger, check the level, add the line to the deployments table.
+3. Every delivery has a release note (``RELEASE_NOTES.md``: delivery date, database, last patch before and after, builds, plain-words changes). Layout: the base repo's ``deploy/patch/RELEASE_NOTE_TEMPLATE.md``.
+4. Data corrections are a separate patch for each company database.
+5. After a delivery to India / UAE: read their ledger, check the level, add the line to the deployments table.
 
 ## Patches
-| No | File | What it does |
-|----|------|--------------|
-| 0001 | 0001_guard_order_value_below_budget.sql | block reducing a job's order value below its budget |
-| 0002 | 0002_whole_job_budget_check.sql | sp_GetPOBudgetCheck: whole-job check |
+| No | File | What it does | India | UAE |
+|----|------|--------------|-------|-----|
+| 0001 | 0001_guard_order_value_below_budget.sql | block reducing a job's order value below its budget | live | live |
+| 0002 | 0002_whole_job_budget_check.sql | sp_GetPOBudgetCheck: whole-job check | live | live |
+| 0003 | 0003_job_budget_closed_job_guard.sql | no budget changes on closed jobs | run | run |
+| 0004 | 0004_supplier_approval_finance_task.sql | task for finance when a supplier needs approval | run | run |
+| 0005 | 0005_issue_fifo_layers.sql | issue line split by FIFO batch | run | run |
+| 0006 | 0006_stock_value_fifo_batches.sql | stock value by FIFO batch | run | run |
+| 0007 | 0007_fifo_cost_job_stock_alerts.sql | FIFO cost on job stock, transfer list, alerts | run | run |
+| 0008 | 0008_own_job_stock_ignore_store_issues.sql | own job stock not reduced by store issues | run | run |
+| 0009 | 0009_issue_item_search_in_stock.sql | issue item list shows only items with stock | run | run |
+| 0010 | 0010_grn_invoice_date_required.sql | invoice date required with an invoice number | run | run |
+| 0011 | 0011_issue_stock_from_holding_job.sql | issue takes stock from the in-house job holding it | run | run |
+| 0012 | 0012_job_budget_header_not_unique.sql | one-open-job-per-budget-header rule removed | run | run |
+| 0013 | 0013_data_correction_india.sql | data correction, India | run | never |
+| 0014 | 0014_data_correction_uae.sql | data correction, UAE | never | run |
+| 0015 | 0015_unit_conversion_check.sql | wrong unit refused at entry | run | run |
+| 0016 | 0016_lock_item_unit_after_use.sql | item and unit data locked once used | run | run |
+| 0017 | 0017_service_items_no_stock.sql | service items received without stock, with an automatic service receipt | run | run |
+| 0018 | 0018_data_correction_india_service_stock.sql | data correction, India: service stock taken out (needs 0017) | run | never |
+| 0019 | 0019_lock_job_type_currency_base.sql | job type, job currency, job type settings and base currency locked | run | run |
+| 0020 | 0020_add_currency.sql | a new currency can be added from the Admin screen | run | run |
+| 0021 | 0021_stock_value_speed.sql | stock value calculated once, same figures (needs 0006, 0007) | run | run |
+| 0022 | 0022_data_correction_india_item_10030.sql | data correction, India: item 10030 active and saleable | run | never |
+| 0023 | (not used) | India job renumber, dropped on 01 Dec: no correction required. Number not reused. | never | never |
+| 0024 | 0024_unit_change_blocks.sql | a unit cannot be changed or mismatched once saved lines depend on it (needs 0016) | run | run |
+| 0025 | 0025_block_inactive_items.sql | an inactive item cannot be put to new use | run | run |
+| 0026 | 0026_garbled_messages.sql | strange characters removed from two approval messages | run | run |
+| 0030 | 0030_stock_transfer_actions.sql | Stock Transfer menu gets Add / Edit / View actions and grants | run | run |
+| 0029 | 0029_all_or_nothing_saves.sql | a save that fails half way leaves nothing behind | run | run |
+| 0027 | 0027_data_correction_india_goods_items.sql | data correction, India: 35 goods items leave the service type | run | never |
+| 0028 | 0028_data_correction_india_po_price.sql | data correction, India: 7 receipt lines to the revised order price (accounts approval) | run | never |
+
+From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030 included), then India 0018, 0027, 0028. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
+India's ledger will have a gap at 0014 (0023 is not used; 0018, 0027, 0028 until they are run), UAE's at 0013, 0018, 0022 and 0023: read the rows, not only the highest number.
 
 ## Deployments
 | Date | Database | Level before | Level after | Build | Notes |
