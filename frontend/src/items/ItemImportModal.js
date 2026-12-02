@@ -180,9 +180,10 @@ function parseSheet(wb) {
             if (key) obj[key] = String(raw[ci] ?? '').trim();
         });
 
-        // Normalise yes/no fields
+        // Normalise yes/no fields. A blank cell stays blank so the server applies its default
+        // (Stockable: from the item type; the other flags: yes).
         ['isStockable', 'isSaleable', 'isPurchasable', 'isActive'].forEach(k => {
-            if (obj[k] !== undefined) obj[k] = parseYesNo(obj[k]);
+            if (obj[k]) obj[k] = parseYesNo(obj[k]);
         });
 
         const errors = validateRow(obj);
@@ -406,7 +407,9 @@ const ItemImportModal = ({ onClose, onImported }) => {
                                                         {DISPLAY_COLS.map(c => (
                                                             <td key={c.key}>
                                                                 {c.key === 'isStockable'
-                                                                    ? <span className={`iim-yn ${r[c.key] === 'YES' ? 'iim-yn-yes' : 'iim-yn-no'}`}>{r[c.key]}</span>
+                                                                    ? (r[c.key]
+                                                                        ? <span className={`iim-yn ${r[c.key] === 'YES' ? 'iim-yn-yes' : 'iim-yn-no'}`}>{r[c.key]}</span>
+                                                                        : <span className="iim-empty">By type</span>)
                                                                     : (r[c.key] || <span className="iim-empty">—</span>)}
                                                             </td>
                                                         ))}

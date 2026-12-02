@@ -1,5 +1,10 @@
 import React from 'react';
 
+// "Missing" only when every message is about a required field; a refusal from the server is "Not Saved".
+const titleFor = (errors) => errors.every(e => /\b(is|are) required\b/i.test(String(e)))
+    ? 'Required Information Missing'
+    : 'Not Saved';
+
 const ValidationModal = ({ errors, onClose }) => (
     <div onClick={e => e.stopPropagation()} style={{
         position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)',
@@ -14,7 +19,7 @@ const ValidationModal = ({ errors, onClose }) => (
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 fontWeight: 600, fontSize: 14,
             }}>
-                <span>Required Information Missing</span>
+                <span>{titleFor(errors)}</span>
                 <button onClick={onClose} style={{
                     background: 'none', border: 'none', color: '#fff',
                     fontSize: 18, cursor: 'pointer', lineHeight: 1, padding: 0,

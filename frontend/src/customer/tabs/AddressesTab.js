@@ -8,17 +8,15 @@ const makeEmpty = (customerId, addressTypes, countries, customerCountryId) => ({
     customerAddressId: 0, customerId,
     addressType:  addressTypes.length ? addressTypes[0].value : '',
     addressLine1: '', addressLine2: '', city: '', state: '',
-    // a new address starts in the customer's own country; the first country in the list only when the customer has none
-    countryId:    customerCountryId ? String(customerCountryId) : (countries.length ? String(countries[0].id) : ''),
+    // a new address starts in the customer's own country; blank (the user chooses) when the customer has none
+    countryId:    customerCountryId ? String(customerCountryId) : '',
     postalCode: '', pOBox: '', isDefault: false, isActive: true,
 });
 
 const normalise = (r, addressTypes, countries) => ({
     ...r,
     addressType: r.addressType || (addressTypes.length ? addressTypes[0].value : ''),
-    countryId:   r.countryId != null && r.countryId !== ''
-                    ? String(r.countryId)
-                    : (countries.length ? String(countries[0].id) : ''),
+    countryId:   r.countryId != null ? String(r.countryId) : '',
 });
 
 // ─── Inline address form ─────────────────────────────────────────
@@ -77,6 +75,7 @@ const AddressForm = ({ customerId, record, onSaved, onCancel }) => {
                 <div className="tab-form-field">
                     <label>Country <span className="req">*</span></label>
                     <select name="countryId" className="tab-input" value={form.countryId} onChange={handle}>
+                        <option value="">-- Select --</option>
                         {countries.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
                     </select>
                 </div>

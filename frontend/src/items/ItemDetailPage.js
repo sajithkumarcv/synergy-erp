@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { variables, authHeaders } from '../Variable';
 import { useCurrentUser } from '../AuthContext';
 import { useLookup } from '../LookupContext';
+import { usePermission } from '../PermissionContext';
 import { useFieldConfig } from '../FieldConfigContext';
 import AmountInput from '../common/AmountInput';
 import AlertModal from '../common/AlertModal';
@@ -74,6 +75,7 @@ const OverviewTab = ({ item }) => (
 // ─────────────────────────────────────────────────────────────
 const VariantsTab = ({ itemId }) => {
   const currentUser = useCurrentUser();
+  const canEdit = usePermission().canDo('/items', 'EDIT');
   const { lookups } = useLookup();
   const { isReq } = useFieldConfig('ITEM_VARIANT');
   const { countries } = lookups;
@@ -140,7 +142,7 @@ const VariantsTab = ({ itemId }) => {
           <span className="tab-section-title">Variants / SKUs</span>
           <span className="tab-count-badge">{variants.length}</span>
         </div>
-        {!form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Variant</button>}
+        {canEdit && !form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Variant</button>}
       </div>
 
       {form && (
@@ -219,8 +221,10 @@ const VariantsTab = ({ itemId }) => {
                   <td>{v.isDefault ? <span className="tab-badge-blue">Default</span> : '—'}</td>
                   <td>{v.isActive  ? <span className="tab-badge-green">Active</span> : <span className="tab-badge-gray">Inactive</span>}</td>
                   <td className="tab-actions-cell">
+                    {canEdit && (
                     <button className="tab-act-btn tab-act-edit"
                       onClick={() => setForm({ ...v, countryOfOriginId: v.countryOfOriginId ?? '', standardCost: v.standardCost ?? '', listPrice: v.listPrice ?? '', weight: v.weight ?? '', leadTimeDays: v.leadTimeDays ?? '', shelfLifeDays: v.shelfLifeDays ?? '', minStockLevel: v.minStockLevel ?? '', maxStockLevel: v.maxStockLevel ?? '', reorderLevel: v.reorderLevel ?? '' })}>Edit</button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -236,6 +240,7 @@ const VariantsTab = ({ itemId }) => {
 // ─────────────────────────────────────────────────────────────
 const SpecsTab = ({ itemId }) => {
   const currentUser = useCurrentUser();
+  const canEdit = usePermission().canDo('/items', 'EDIT');
   const { isReq } = useFieldConfig('ITEM_SPEC');
   const [specs,  setSpecs]  = useState([]);
   const [form,   setForm]   = useState(null);
@@ -274,7 +279,7 @@ const SpecsTab = ({ itemId }) => {
           <span className="tab-section-title">Specifications</span>
           <span className="tab-count-badge">{specs.length}</span>
         </div>
-        {!form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Spec</button>}
+        {canEdit && !form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Spec</button>}
       </div>
 
       {form && (
@@ -308,7 +313,9 @@ const SpecsTab = ({ itemId }) => {
                   <td>{s.specValue || '—'}</td>
                   <td><span className="tab-badge-blue">{s.specUnit || '—'}</span></td>
                   <td className="tab-actions-cell">
+                    {canEdit && (
                     <button className="tab-act-btn tab-act-edit" onClick={() => setForm({ ...s })}>Edit</button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -324,6 +331,7 @@ const SpecsTab = ({ itemId }) => {
 // ─────────────────────────────────────────────────────────────
 const UomTab = ({ itemId }) => {
   const currentUser = useCurrentUser();
+  const canEdit = usePermission().canDo('/items', 'EDIT');
   const { isReq } = useFieldConfig('ITEM_CONVERSION');
   const [conversions, setConversions] = useState([]);
   const [uoms,        setUoms]        = useState([]);
@@ -371,7 +379,7 @@ const UomTab = ({ itemId }) => {
           <span className="tab-section-title">UOM Conversions</span>
           <span className="tab-count-badge">{conversions.length}</span>
         </div>
-        {!form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Conversion</button>}
+        {canEdit && !form && <button className="tab-btn-pri" onClick={() => setForm(emptyForm())}>+ Add Conversion</button>}
       </div>
 
       {form && (
@@ -420,7 +428,9 @@ const UomTab = ({ itemId }) => {
                   <td><span className="tab-badge-blue">{c.toUomCode}</span> <span style={{ color:'#94a3b8', fontSize:11 }}>{c.toUomName}</span></td>
                   <td>{c.isActive ? <span className="tab-badge-green">Active</span> : <span className="tab-badge-gray">Inactive</span>}</td>
                   <td className="tab-actions-cell">
+                    {canEdit && (
                     <button className="tab-act-btn tab-act-edit" onClick={() => setForm({ ...c, fromUomId: String(c.fromUomId), toUomId: String(c.toUomId) })}>Edit</button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -539,6 +549,7 @@ const ItemEditSlideOver = ({ item, categories, itemTypes, uoms, budgetCategories
 // ─────────────────────────────────────────────────────────────
 const ItemDetailPage = () => {
   const { itemId }    = useParams();
+  const canEditItem   = usePermission().canDo('/items', 'EDIT');
   const navigate      = useNavigate();
   const [item,        setItem]      = useState(null);
   const [loading,     setLoading]   = useState(true);
@@ -597,7 +608,7 @@ const ItemDetailPage = () => {
           </div>
         </div>
         <div className="jd-header-right">
-          <button className="jd-edit-btn" onClick={() => setShowEdit(true)}>✏️ Edit Item</button>
+          {canEditItem && <button className="jd-edit-btn" onClick={() => setShowEdit(true)}>✏️ Edit Item</button>}
         </div>
       </div>
 

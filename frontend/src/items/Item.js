@@ -38,7 +38,13 @@ const ItemForm = ({ categories, itemTypes, uoms, budgetCategories = [], onClose,
 
   const handle = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm(p => ({ ...p, [name]: type === 'checkbox' ? checked : value }));
+    setForm(p => {
+      const next = { ...p, [name]: type === 'checkbox' ? checked : value };
+      // Stockable starts from the item type (the user can still change it)
+      if (name === 'itemTypeId')
+        next.isStockable = !!itemTypes.find(t => String(t.itemTypeId) === String(value))?.isStockable;
+      return next;
+    });
   };
 
   const parentCats = categories.filter(c => !c.parentCategoryId);

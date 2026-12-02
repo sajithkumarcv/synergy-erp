@@ -9,16 +9,14 @@ const makeEmpty = (supplierId, addressTypes, countries) => ({
     supplierAddressId: 0, supplierId,
     addressType:  addressTypes.length ? addressTypes[0].value : '',
     addressLine1: '', addressLine2: '', city: '', state: '',
-    countryId:    countries.length ? String(countries[0].id) : '',
+    countryId:    '',   // the user chooses; never the first country in the list
     postalCode: '', pOBox: '', isDefault: false, isActive: true,
 });
 
 const normalise = (r, addressTypes, countries) => ({
     ...r,
     addressType: r.addressType || (addressTypes.length ? addressTypes[0].value : ''),
-    countryId:   r.countryId != null && r.countryId !== ''
-                    ? String(r.countryId)
-                    : (countries.length ? String(countries[0].id) : ''),
+    countryId:   r.countryId != null ? String(r.countryId) : '',
 });
 
 // ─── Inline address form ─────────────────────────────────────────
@@ -77,6 +75,7 @@ const AddressForm = ({ supplierId, record, onSaved, onCancel }) => {
                 <div className="tab-form-field">
                     <label>Country <span className="req">*</span></label>
                     <select name="countryId" className="tab-input" value={form.countryId} onChange={handle}>
+                        <option value="">-- Select --</option>
                         {countries.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
                     </select>
                 </div>

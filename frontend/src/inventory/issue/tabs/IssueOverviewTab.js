@@ -24,7 +24,7 @@ const Field = ({ label, children, mono }) => (
 );
 
 // ── IssueOverviewTab ──────────────────────────────────────────
-const IssueOverviewTab = ({ issue, onRefresh }) => {
+const IssueOverviewTab = ({ issue, totalCost, onRefresh }) => {
     const currentUser         = useCurrentUser();
     const { getStatusConfig } = useLookup();
     const { isReq }           = useFieldConfig('ISSUE');
@@ -221,7 +221,8 @@ const IssueOverviewTab = ({ issue, onRefresh }) => {
                 <div className="prd-ov-card" style={{ borderColor: '#dbeafe', background: '#f0f7ff' }}>
                     <div className="prd-ov-label">Total Cost</div>
                     <div className="prd-ov-val" style={{ color: '#1e40af', fontWeight: 600, fontSize: 15 }}>
-                        {fmt(issue.totalCost)}
+                        {/* the header carries no total: it is the sum of the lines, as in the page header */}
+                        {fmt(totalCost)}
                     </div>
                 </div>
                 <Field label="Created By">{issue.createdBy}</Field>

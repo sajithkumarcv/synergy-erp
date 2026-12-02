@@ -823,10 +823,6 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
     };
 
     const save = () => {
-        if (isBudgetHeaderLinked && !form.budgetCategoryId) {
-            setSaveError('Budget Header is required for this job type.');
-            return;
-        }
         setSaving(true);
         setSaveError('');
         const d2n = v => v || null;  // empty string → null for nullable date fields
@@ -892,7 +888,7 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
                     )}
                     <Sec label="Classification" />
                     <div className="jf-row">
-                        <div className="jf-field"><label>Job Type</label><select name="jobTypeId" className="jf-input" value={form.jobTypeId} onChange={handle}>{jobTypes.map(t => <option key={t.jobTypeId} value={t.jobTypeId}>{t.jobTypeName}</option>)}</select></div>
+                        <div className="jf-field"><label>Job Type</label><select name="jobTypeId" className="jf-input" value={form.jobTypeId} onChange={handle} disabled title="The job type cannot be changed after the job is created" style={{ opacity: 0.6, cursor: 'not-allowed' }}>{jobTypes.map(t => <option key={t.jobTypeId} value={t.jobTypeId}>{t.jobTypeName}</option>)}</select></div>
                         <div className="jf-field"><label>Stage</label><select name="jobStageId" className="jf-input" value={form.jobStageId} onChange={handle} disabled={job.approvalStatus !== 'Approved'} title={job.approvalStatus !== 'Approved' ? 'Stage cannot be changed until the job is approved' : undefined} style={job.approvalStatus !== 'Approved' ? { opacity: 0.6, cursor: 'not-allowed' } : {}}>{jobStages.map(s => <option key={s.jobStageId} value={s.jobStageId}>{s.jobStageName}</option>)}</select></div>
                         <div className="jf-field">
                             <label>Status</label>
@@ -911,10 +907,10 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
                             <Sec label="Budget Header" />
                             <div className="jf-row">
                                 <div className="jf-field jf-f2">
-                                    <label>Budget Header <span className="req">*</span></label>
+                                    <label>Budget Header</label>
                                     <select name="budgetCategoryId" className="jf-input"
                                         value={form.budgetCategoryId} onChange={handle}>
-                                        <option value="">-- Select --</option>
+                                        <option value="">-- None --</option>
                                         {budgetCategories.map(b => (
                                             <option key={b.id} value={b.id}>{b.code ? `${b.code} — ` : ''}{b.name}</option>
                                         ))}

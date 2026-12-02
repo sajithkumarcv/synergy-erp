@@ -141,7 +141,8 @@ const LineEditor = ({ uoms, reasons, onSave, onCancel, initial }) => {
 
     return (
         <tr style={{ background: '#faf5ff' }}>
-            <td colSpan={7} style={{ padding: 12 }}>
+            {/* wrap long refusal messages instead of widening the table */}
+            <td colSpan={7} style={{ padding: 12, whiteSpace: 'normal' }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     <div style={{ flex: '1 1 260px', minWidth: 240 }}>
                         <div style={LBL}>Item</div>
@@ -263,7 +264,7 @@ const AdjustmentLinesTab = ({ header, lines, editable, adjustmentId, autoImport,
                 </div>
             )}
 
-            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, overflowX: 'auto' }}>
                 <table className="po-table" style={{ margin: 0 }}>
                     <thead>
                         <tr>
@@ -295,7 +296,7 @@ const AdjustmentLinesTab = ({ header, lines, editable, adjustmentId, autoImport,
                                 />
                             ) : (
                                 <tr key={l.adjustmentLineId}>
-                                    <td>{l.itemCode ? `${l.itemCode} — ${l.itemDesc}` : l.itemDesc}</td>
+                                    <td style={{ whiteSpace: 'normal' }}>{l.itemCode ? `${l.itemCode} — ${l.itemDesc}` : l.itemDesc}</td>
                                     <td style={{ textAlign: 'center' }}>
                                         <span style={{ fontWeight: 700, color: l.direction === 'IN' ? '#16a34a' : '#dc2626' }}>
                                             {l.direction === 'IN' ? '+ In' : '− Out'}

@@ -272,7 +272,7 @@ const IssueDetailPage = () => {
                 <InlineError error={actionError} onDismiss={() => setActionError('')} />
                 <JobClosedBanner jobId={issue?.jobId} />
                 {activeTab === 'overview' && (
-                    <IssueOverviewTab issue={issue} onRefresh={loadIssue} />
+                    <IssueOverviewTab issue={issue} totalCost={totalCost} onRefresh={loadIssue} />
                 )}
                 {activeTab === 'lines' && (
                     <IssueLinesTab issue={issue} lines={lines} onRefresh={loadIssue} />

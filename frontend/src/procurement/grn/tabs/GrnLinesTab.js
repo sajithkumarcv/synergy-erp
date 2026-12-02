@@ -572,6 +572,9 @@ const GrnLinesTab = ({ grn, onRefresh }) => {
     // Lines whose UOM differs from the item's base UOM but have no conversion
     // defined — these will block the GRN from being received until fixed.
     const missingConvLines = lines.filter(l => l.conversionMissing);
+    // Service items add no stock; receiving the GRN creates their Service Receipt
+    const serviceLines = lines.filter(l => l.isServiceItem);
+    const serviceSrvNo = serviceLines.find(l => l.srvNo)?.srvNo;
 
     const cycleLineSort = (key) => {
         if (lineSortKey === key) setLineSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -617,6 +620,18 @@ const GrnLinesTab = ({ grn, onRefresh }) => {
                 {canEdit && hasLinkedPO && lines.length === 0 && (
                     <div style={{ padding: '10px 14px', background: '#f0fdf4', borderBottom: '1px solid #bbf7d0', fontSize: 12, color: '#166534' }}>
                         💡 Click <strong>📋 Import from PO</strong> to auto-populate lines from the purchase order.
+                    </div>
+                )}
+
+                {serviceLines.length > 0 && grn.status !== 'Cancelled' && (
+                    <div style={{ padding: '10px 14px', background: '#fffbeb', borderBottom: '1px solid #fde68a', fontSize: 12, color: '#92400e' }}>
+                        ⚠️ <strong>{serviceLines.length} line(s) are service items: no stock is added.</strong>{' '}
+                        {grn.status === 'Draft'
+                            ? 'A Service Receipt is created automatically when this GRN is received.'
+                            : serviceSrvNo
+                                ? <>Service Receipt <strong>{serviceSrvNo}</strong> was created from this GRN.</>
+                                : 'This GRN was received before service items stopped adding stock.'}
+                        {' '}Items: {serviceLines.map(l => l.itemCode || l.itemDesc).join(', ')}.
                     </div>
                 )}
 
@@ -677,7 +692,12 @@ const GrnLinesTab = ({ grn, onRefresh }) => {
                                                         {l.itemCode || '—'}
                                                     </span>
                                                 </td>
-                                                <td>{l.itemDesc}</td>
+                                                <td>
+                                                    {l.itemDesc}
+                                                    {l.isServiceItem && (
+                                                        <div style={{ fontSize: 10, color: '#92400e', fontWeight: 600, marginTop: 2 }}>Service - no stock</div>
+                                                    )}
+                                                </td>
                                                 <td className="prd-num-cell" style={{ color: '#64748b' }}>{fmt(l.orderedQty)}</td>
                                                 <td className="prd-num-cell" style={{ color: '#1e40af', fontWeight: 500 }}>{fmt(l.receivedQty)}</td>
                                                 <td className="prd-num-cell" style={{ color: l.rejectedQty > 0 ? '#dc2626' : '#94a3b8' }}>{fmt(l.rejectedQty)}</td>
