@@ -106,6 +106,18 @@ namespace ERPWEB.Models.Procurement
         public int?    UomId   { get; set; }
         public string? UomName { get; set; }
 
+        // Returned by sp_GetGRNLines and used by the lines screen
+        public int?     BaseUomId         { get; set; }
+        public string?  BaseUomCode       { get; set; }
+        public string?  BaseUomName       { get; set; }
+        public decimal? ConversionFactor  { get; set; }
+        public decimal? StockQty          { get; set; }
+        public bool     ConversionMissing { get; set; }
+
+        // Service items are received without stock; the GRN creates their service receipt
+        public bool     IsServiceItem     { get; set; }
+        public string?  SrvNo             { get; set; }
+
         // ── Pricing ──────────────────────────────────────────────
         public decimal UnitPrice       { get; set; }
         public decimal TaxPct          { get; set; }

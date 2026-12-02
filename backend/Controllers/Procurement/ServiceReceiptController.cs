@@ -175,6 +175,11 @@ namespace ERPWEB.Controllers.Procurement
                 });
                 return Ok(new { message = $"Status changed to {model.Status}." });
             }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number >= 50000)
+            {
+                // rule refusals from the database (e.g. a receipt created from a GRN) are shown to the user
+                return BadRequest(new { message = sqlEx.Message });
+            }
             catch (Exception ex)
             {
                 await _dbcon.WriteLog(ex, controller: "ServiceReceipt", action: "ChangeStatus", requestPath: HttpContext.Request.Path);

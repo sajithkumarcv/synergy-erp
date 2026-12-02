@@ -128,6 +128,11 @@ namespace ERPWEB.Controllers.Admin
                 });
                 return Ok(new { message = "Deleted." });
             }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number >= 50000)
+            {
+                // e.g. a unit that documents use cannot be deleted - say why
+                return BadRequest(new { message = sqlEx.Message });
+            }
             catch (Exception ex)
             {
                 await _dbcon.WriteLog(ex, controller: "AdminLookup", action: "Delete",

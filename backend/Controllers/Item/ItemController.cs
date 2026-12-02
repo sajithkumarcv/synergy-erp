@@ -1,5 +1,6 @@
 using ERPWEB.Dbcontext;
 using ERPWEB.Models.Item;
+using ERPWEB.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,12 @@ namespace ERPWEB.Controllers.Item
     {
         private readonly DbCon _db;
         public ItemController(DbCon db) { _db = db; }
+
+        // The same /items grants the screens use (Admin > roles). Reading stays open to signed-in users:
+        // item pick lists are used by many screens.
+        private Task<bool> CanItem(string action) => PermissionCheck.CanDoAsync(_db, User, "/items", action);
+        private IActionResult NoItemRight(string what) =>
+            StatusCode(403, new { message = $"You do not have permission to {what} items." });
 
         // ── Lookups ───────────────────────────────────────────────
         [HttpGet("types")]
@@ -128,6 +135,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem(model.ItemId == 0 ? "ADD" : "EDIT")) return NoItemRight(model.ItemId == 0 ? "add" : "change");
                 // A typed code is kept (sp_SetItem refuses one that another item already uses). A blank code is never stored as '':
                 // sp_SetItem generates ITM-nnnnnn for a new item and keeps the existing code on an edit.
                 model.ItemCode = string.IsNullOrWhiteSpace(model.ItemCode) ? null! : model.ItemCode.Trim();
@@ -174,6 +182,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("ADD")) return NoItemRight("import");
                 // Load all lookup tables once
                 var categories = (await _db.QueryAsync<ItemCategory>("sp_GetItemCategories", null)).ToList();
                 var itemTypes  = (await _db.QueryAsync<ItemType>    ("sp_GetItemTypes",       null)).ToList();
@@ -300,7 +309,9 @@ namespace ERPWEB.Controllers.Item
                             SalesUomId    = salesUomId,
                             Barcode       = row.Barcode?.Trim(),
                             HSCode        = row.HSCode?.Trim(),
-                            IsStockable   = ParseBool(row.IsStockable,  false),
+                            // blank = as the item type says
+                            IsStockable   = ParseBool(row.IsStockable,
+                                                itemTypes.FirstOrDefault(t => t.ItemTypeId == itemTypeId)?.IsStockable ?? false),
                             IsSaleable    = ParseBool(row.IsSaleable,   true),
                             IsPurchasable = ParseBool(row.IsPurchasable, true),
                             IsActive      = ParseBool(row.IsActive,      true),
@@ -347,6 +358,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("DELETE")) return NoItemRight("delete");
                 string result = await _db.ExecuteScalarAsync("sp_DeleteItem", new { ItemId = itemId });
                 if (result == "NotExists") return NotFound(new { message = "Item not found." });
                 return Ok(new { itemId, message = "Item deleted." });
@@ -379,6 +391,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 var p = new
                 {
                     ItemDetailId       = model.ItemDetailId == 0 ? (int?)null : model.ItemDetailId,
@@ -412,6 +425,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 await _db.ExecuteScalarAsync("sp_DeleteItemDetail", new { ItemDetailId = detailId });
                 return Ok(new { message = "Deleted." });
             }
@@ -443,6 +457,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 var p = new
                 {
                     SpecId      = model.SpecId == 0 ? (int?)null : model.SpecId,
@@ -469,6 +484,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 await _db.ExecuteScalarAsync("sp_DeleteItemSpec", new { SpecId = specId });
                 return Ok(new { message = "Deleted." });
             }
@@ -500,6 +516,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 var p = new
                 {
                     ConversionId     = model.ConversionId == 0 ? (int?)null : model.ConversionId,
@@ -527,6 +544,7 @@ namespace ERPWEB.Controllers.Item
         {
             try
             {
+                if (!await CanItem("EDIT")) return NoItemRight("change");
                 await _db.ExecuteScalarAsync("sp_DeleteItemUomConversion", new { ConversionId = conversionId });
                 return Ok(new { message = "Deleted." });
             }

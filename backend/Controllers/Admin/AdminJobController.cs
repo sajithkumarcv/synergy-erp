@@ -101,6 +101,15 @@ namespace ERPWEB.Controllers.Admin
                 var r = rows.FirstOrDefault();
                 return Ok(new { newId = r?.NewId, message = "Saved." });
             }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number >= 50000)
+            {
+                // rule refusals from the database (base currency lock) are shown to the user
+                return BadRequest(new { message = sqlEx.Message });
+            }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Message.Contains("UX_one_base_currency"))
+            {
+                return BadRequest(new { message = "There is already a base currency. The base currency cannot be changed once documents are recorded." });
+            }
             catch (Exception ex)
             {
                 await _dbcon.WriteLog(ex, "AdminJob", "SaveCurrency", HttpContext.Request.Path);
@@ -279,6 +288,11 @@ namespace ERPWEB.Controllers.Admin
                 });
                 var r = rows.FirstOrDefault();
                 return Ok(new { newId = r?.NewId, message = "Saved." });
+            }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number >= 50000)
+            {
+                // rule refusals from the database (job type settings lock) are shown to the user
+                return BadRequest(new { message = sqlEx.Message });
             }
             catch (Exception ex)
             {
