@@ -96,7 +96,9 @@ const BomImportModal = ({ bomHeaderId, sections = [], onClose, onImported }) => 
 
         const sampleSection = sections[0]?.sectionCode || 'STEEL';
         const sampleItem    = items[0]?.itemCode || '112204';
-        const sampleUom     = uomList[0]?.uomCode || uomList[0]?.uomName || 'NOS';
+        // the sample uses the item's own base unit, so it imports as it is
+        const uomCode = id => uomList.find(u => u.uomId === id)?.uomCode || '';
+        const sampleUom     = uomCode(items[0]?.baseUomId);
         const ws = XLSX.utils.aoa_to_sheet([
             ['Section', 'ItemCode', 'Qty', 'UOM', 'UnitPrice', 'ReqDate', 'Critical', 'Remarks'],
             [sampleSection, sampleItem, 10, sampleUom, 125.5, '2026-09-15', 'N', ''],
@@ -121,10 +123,10 @@ const BomImportModal = ({ bomHeaderId, sections = [], onClose, onImported }) => 
 
         if (items.length) {
             const itemWs = XLSX.utils.aoa_to_sheet([
-                ['Item Code', 'Item Name'],
-                ...items.map(i => [i.itemCode, i.itemName]),
+                ['Item Code', 'Item Name', 'Base UOM', 'Item Type', 'Kept in stock'],
+                ...items.map(i => [i.itemCode, i.itemName, uomCode(i.baseUomId), i.itemTypeName || '', i.isStockable ? 'Yes' : 'No']),
             ]);
-            itemWs['!cols'] = [18, 52].map(w => ({ wch: w }));
+            itemWs['!cols'] = [18, 52, 10, 22, 13].map(w => ({ wch: w }));
             XLSX.utils.book_append_sheet(wb, itemWs, 'Items');
         }
 

@@ -63,10 +63,11 @@ const BudgetImportModal = ({ job, rvNo, onClose, onImported }) => {
         const wb = XLSX.utils.book_new();
         const hdr = ['BudgetHeader', 'UOM', 'Qty', 'UnitPrice'];
         const sampleHeader = job?.budgetCategoryCode || defaultCatName || headers[0]?.code || headers[0]?.name || 'STEEL';
-        const sampleUom = uomList[0]?.uomCode || uomList[0]?.uomName || 'NOS';
+        // a budget header is usually one lump sum
+        const sampleUom = uomList.find(u => u.uomCode === 'LS')?.uomCode || uomList[0]?.uomCode || 'LS';
         // One sample row only: a header can appear once in the file (a second row would replace the first).
         const samples = [
-            [sampleHeader, sampleUom, 5, 3113906],
+            [sampleHeader, sampleUom, 1, 50000],
         ];
         const ws = XLSX.utils.aoa_to_sheet([hdr, ...samples]);
         ws['!cols'] = [22, 12, 10, 14].map(w => ({ wch: w }));
@@ -85,8 +86,10 @@ const BudgetImportModal = ({ job, rvNo, onClose, onImported }) => {
         const howWs = XLSX.utils.aoa_to_sheet([
             ['HOW TO FILL THE BUDGET LINES SHEET'],
             [''],
-            ['Budget lines', 'One amount per budget header. Item lines on the budget always use the item\'s own unit.'],
-            ['Items', 'Goods (Material, Equipment, Consumable) are stock items; service, labour, subcontract and hire items are cost only.'],
+            ['BudgetHeader', 'One line per budget header (code or name from the Budget Headers sheet). A header used twice: the last row wins.'],
+            ['UOM, Qty, UnitPrice', 'The budget amount of the header = Qty x UnitPrice in that unit (e.g. 1 LS x 50000). This file has no items.'],
+            ['Items under a header', 'Are added on the Budget screen. They always use the item\'s own unit; service, labour, subcontract and'],
+            ['', 'hire items are cost only and never go into stock.'],
             ['Rows with a problem', 'Are not imported; the result screen shows the reason for each row.'],
         ]);
         howWs['!cols'] = [{ wch: 22 }, { wch: 110 }];
