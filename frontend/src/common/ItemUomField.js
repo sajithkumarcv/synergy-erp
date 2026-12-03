@@ -10,9 +10,10 @@ import { usePermission } from '../PermissionContext';
  *    the picker says "the item unit is ROLL, there is no conversion from MTR" and asks for the conversion first
  *  - a user with the item EDIT right enters the conversion on the spot (either direction), then the unit is used
  *  - sets the item's own unit when the item changes (setDefault)
- * Props: itemId, uomId, onChange({ uomId (string), uomName }), className, setDefault
+ * Props: itemId, uomId, onChange({ uomId (string), uomName }), className, setDefault,
+ *        itemUnitOnly (issue request: the database accepts the item's own unit only)
  */
-const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', setDefault = true }) => {
+const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', setDefault = true, itemUnitOnly = false }) => {
     const currentUser = useCurrentUser();
     const { lookups } = useLookup();
     const uoms = useMemo(() => lookups.uoms || [], [lookups.uoms]);
@@ -35,7 +36,7 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
             const baseId = def.baseUomId;
             const opts = [];
             if (baseId) opts.push({ id: baseId, name: def.baseUomCode });
-            (Array.isArray(conv) ? conv : [])
+            (itemUnitOnly ? [] : Array.isArray(conv) ? conv : [])
                 .filter(c => c.toUomId === baseId && c.isActive !== false)
                 .forEach(c => { if (!opts.some(o => o.id === c.fromUomId)) opts.push({ id: c.fromUomId, name: c.fromUomCode }); });
             // a saved line keeps its own unit
@@ -48,7 +49,7 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
             setBase(b);
             return b;
         } catch { setAllowed(null); return null; }
-    }, [uoms]);
+    }, [uoms, itemUnitOnly]);
 
     // when the item changes: load its units; a new line (no unit yet) gets the item's own unit
     useEffect(() => {
@@ -101,7 +102,7 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
             <select className={className} name="uomId" value={uomId || ''} onChange={e => pick(e.target.value)}>
                 <option value="">— UOM —</option>
                 {(allowed || []).map(u => <option key={'a' + u.id} value={u.id}>{unitCode(u.id)}</option>)}
-                {allowed && <option disabled>── needs a conversion ──</option>}
+                {allowed && <option disabled>{itemUnitOnly ? '── not allowed here ──' : '── needs a conversion ──'}</option>}
                 {uoms.filter(u => !allowed || noConv(u)).map(u => <option key={u.id} value={u.id}>{u.code ? `${u.code} – ${u.name}` : u.name}</option>)}
             </select>
             {base && (
@@ -110,7 +111,13 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
                     {uomId && String(uomId) !== String(base.id) && <> · stocks as {base.name}</>}
                 </div>
             )}
-            {box && base && (
+            {box && base && itemUnitOnly && (
+                <div style={{ marginTop: 6, padding: 8, border: '1px solid #fca5a5', borderRadius: 6, background: '#fef2f2', fontSize: 12, maxWidth: 320 }}>
+                    <div style={{ color: '#b91c1c', fontWeight: 600, marginBottom: 4 }}>The item unit is {base.name}. This document works in the item unit only, so {fromName} cannot be used.</div>
+                    <button type="button" onClick={() => setBox(null)} style={{ cursor: 'pointer' }}>OK</button>
+                </div>
+            )}
+            {box && base && !itemUnitOnly && (
                 <div style={{ marginTop: 6, padding: 8, border: '1px solid #fca5a5', borderRadius: 6, background: '#fef2f2', fontSize: 12, maxWidth: 320 }}>
                     <div style={{ color: '#b91c1c', fontWeight: 600, marginBottom: 4 }}>
                         The item unit is {base.name}. There is no conversion from {fromName}, so {fromName} cannot be used yet.

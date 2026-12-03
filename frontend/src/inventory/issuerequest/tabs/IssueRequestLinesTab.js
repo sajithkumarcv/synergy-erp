@@ -584,7 +584,7 @@ const IssueRequestLinesTab = ({ issueRequest, lines, onRefresh }) => {
                             </div>
                             <div className="prd-lf-field">
                                 <label>UOM</label>
-                                <ItemUomField itemId={form.item?.itemId} uomId={form.uomId} setDefault={false}
+                                <ItemUomField itemId={form.item?.itemId} uomId={form.uomId} setDefault={false} itemUnitOnly
                                     onChange={v => setForm(p => ({ ...p, uomId: v.uomId }))} />
                             </div>
                         </div>
