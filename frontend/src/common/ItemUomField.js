@@ -12,8 +12,9 @@ import { usePermission } from '../PermissionContext';
  *  - sets the item's own unit when the item changes (setDefault)
  * Props: itemId, uomId, onChange({ uomId (string), uomName }), className, setDefault,
  *        itemUnitOnly (issue request: the database accepts the item's own unit only)
+ *        lockedReason (text: the unit follows another document and cannot be changed here)
  */
-const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', setDefault = true, itemUnitOnly = false }) => {
+const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', setDefault = true, itemUnitOnly = false, lockedReason = '' }) => {
     const currentUser = useCurrentUser();
     const { lookups } = useLookup();
     const uoms = useMemo(() => lookups.uoms || [], [lookups.uoms]);
@@ -97,6 +98,15 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
 
     const fromName = box ? unitCode(box.fromId) : '';
     const noConv = u => allowed && !allowed.some(o => String(o.id) === String(u.id));
+    if (lockedReason) return (
+        <>
+            <select className={className} name="uomId" value={uomId || ''} disabled
+                style={{ background: '#f1f5f9', color: '#64748b', cursor: 'not-allowed' }} title={lockedReason}>
+                <option value={uomId || ''}>{unitCode(uomId) || '—'}</option>
+            </select>
+            <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{lockedReason}</div>
+        </>
+    );
     return (
         <>
             <select className={className} name="uomId" value={uomId || ''} onChange={e => pick(e.target.value)}>
@@ -107,7 +117,7 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
             </select>
             {base && (
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                    Item unit: <strong>{base.name}</strong>
+                    {itemUnitOnly ? <>Stock is requested in the item unit only.</> : <>Item unit: <strong>{base.name}</strong></>}
                     {uomId && String(uomId) !== String(base.id) && <> · stocks as {base.name}</>}
                 </div>
             )}

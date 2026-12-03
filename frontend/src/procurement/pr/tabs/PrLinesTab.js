@@ -517,6 +517,7 @@ const PrLinesTab = ({ pr, onRefresh }) => {
         setForm({
             prLineId:     line.prLineId,
             bomDetailId:  line.bomDetailId || null,
+            poCreatedQty: line.poCreatedQty || 0,
             itemId:       line.itemId ? String(line.itemId) : '',
             itemCode:     line.itemCode || '',
             itemDesc:     line.itemDesc || '',
@@ -891,6 +892,7 @@ const PrLinesTab = ({ pr, onRefresh }) => {
                             <div className="prd-lf-field">
                                 <label>UOM</label>
                                 <ItemUomField itemId={form.itemId} uomId={form.uomId}
+                                    lockedReason={form.bomDetailId ? 'Unit of the BOM line. To change it, change the unit on the BOM first.' : (Number(form.poCreatedQty) > 0 ? 'Already ordered on a PO in this unit.' : '')}
                                     onChange={v => setForm(p => ({ ...p, uomId: v.uomId, uomName: v.uomName }))} />
                             </div>
                             <div className="prd-lf-field">

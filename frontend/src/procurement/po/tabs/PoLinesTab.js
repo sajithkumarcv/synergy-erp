@@ -888,6 +888,7 @@ const PoLinesTab = ({ po, onRefresh, initialPrId }) => {
         setForm({
             poLineId:    line.poLineId,
             prLineId:    line.prLineId ? String(line.prLineId) : '',
+            receivedQty: line.receivedQty || 0,
             itemId:      line.itemId ? String(line.itemId) : '',
             itemCode:    line.itemCode || '',
             itemDesc:    line.itemDesc || '',
@@ -1610,6 +1611,7 @@ const PoLinesTab = ({ po, onRefresh, initialPrId }) => {
                                     <div className="prd-lf-field">
                                         <label>UOM</label>
                                         <ItemUomField itemId={form.itemId} uomId={form.uomId}
+                                            lockedReason={form.prLineId ? 'Unit of the PR line.' : (Number(form.receivedQty) > 0 ? 'Already received on a GRN in this unit.' : '')}
                                             onChange={v => setForm(p => ({ ...p, uomId: v.uomId, uomName: v.uomName }))} />
                                     </div>
                                     <div className="prd-lf-field">
