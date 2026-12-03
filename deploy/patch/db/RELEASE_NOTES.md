@@ -7,13 +7,19 @@
 | Database | SYNERPINDIA | SYNERPUAE |
 | Last patch before | 0002 (on the 01 Dec backup) | 0002 (on the 01 Dec backup) |
 | 1. company data file | `1_INDIA_data.sql`: 0013, 0022 | `1_UAE_data.sql`: 0014 |
-| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032 | the same |
+| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032, 0033 | the same |
 | 3. company file | `3_INDIA_service_stock.sql`: 0018 | none |
 | API build | not built yet | not built yet |
 | Web build | not built yet | not built yet |
 
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
+
+### 0033 Stock lines take goods only (both)
+- **Fault:** a stock adjustment line (screen and Excel import) and a manual stock receipt line accepted a service, labour, subcontract or hire item; only posting refused it.
+- **Fix:** the line is refused when it is added or its item changes, using the item type (TBL_ITEM_TYPE.IsStockable). An old service item that still holds stock can still be adjusted out to clear it.
+- **Users notice:** "Item TRANS HYD is a Service item and is not kept in stock, so it cannot be put on a stock adjustment."
+- **Tested:** SYNERP 03 Dec: adjustment import (procedure) and adjustment screen refused; goods allowed; receipt line refused / allowed; old service item with stock: out allowed, in refused. Rolled back, nothing left.
 
 ### 0032 Item type rules (both)
 - **Fault:** Stockable was only a default from the item type. On the item screen and in the item import it could be ticked or unticked by hand, so goods were saved as not stockable (India 645, UAE 309 items on the 01 Dec copies) and services as stockable. An item's purchase and sales unit could be any unit, also one with no conversion to the base unit.
@@ -187,5 +193,6 @@
 - Service Receipt status change: the refusal reason is shown instead of "Error changing status." (0017).
 - GRN screens: invoice date; Supplier list: approval filter; Job page: approval strip.
 - Issue note and stock screens for the FIFO patches above.
+- Import templates (item, BOM, budget, opening stock): a "How to fill" sheet and, for items, the live item types with Kept in stock Yes / No; IsStockable left blank (follows the type); purchase / sales unit = base unit.
 - Item screen and import (0032): Stockable read only from the item type; purchase / sales unit limited to the base unit and converted units; import refuses a contradicting Stockable, another purchase / sales unit on a new item, or a blank category.
 - Unit on a line (PR, PO, Issue, Issue Request, Stock Adjustment, Job Materials): only the item's own unit and units that have a conversion are offered; the item's unit is filled in. Users with the item Edit right can add a missing unit on the spot ("1 SET = ? EA"). Screen test passed 03 Dec on SYNERP (Job Materials compiled, not clicked).

@@ -82,6 +82,15 @@ const BudgetImportModal = ({ job, rvNo, onClose, onImported }) => {
         uomWs['!cols'] = [14, 22].map(w => ({ wch: w }));
         XLSX.utils.book_append_sheet(wb, uomWs, 'UOMs');
 
+        const howWs = XLSX.utils.aoa_to_sheet([
+            ['HOW TO FILL THE BUDGET LINES SHEET'],
+            [''],
+            ['Budget lines', 'One amount per budget header. Item lines on the budget always use the item\'s own unit.'],
+            ['Items', 'Goods (Material, Equipment, Consumable) are stock items; service, labour, subcontract and hire items are cost only.'],
+            ['Rows with a problem', 'Are not imported; the result screen shows the reason for each row.'],
+        ]);
+        howWs['!cols'] = [{ wch: 22 }, { wch: 110 }];
+        XLSX.utils.book_append_sheet(wb, howWs, 'How to fill');
         XLSX.writeFile(wb, 'Budget_Lines_Import_Template.xlsx');
     };
 

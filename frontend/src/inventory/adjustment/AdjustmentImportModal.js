@@ -22,10 +22,10 @@ const downloadTemplate = (uomList = [], reasons = []) => {
 
     const refRows = [
         ['Column',   'Required', 'Notes'],
-        ['ItemCode', 'Yes',      'Must match an existing active item code'],
+        ['ItemCode', 'Yes',      'Must match an existing active item that is KEPT IN STOCK (item type Material, Equipment or Consumable). Service, labour, subcontract, hire, overhead and commission items are refused.'],
         ['Qty',      'Yes',      'Quantity to load — must be greater than zero'],
         ['UnitCost', 'No',       'Cost per unit; defaults to 0 if left blank'],
-        ['UOM',      'No',       "UOM code (see list below); blank = item's base unit"],
+        ['UOM',      'No',       "UOM code (see list below); blank = item's base unit. Another unit needs a unit conversion on the item page first."],
         ['Reason',   'No',       'Reason code (see list below); blank = header reason'],
         ['Notes',    'No',       'Optional free-text note'],
         ['', '', ''],
@@ -36,7 +36,7 @@ const downloadTemplate = (uomList = [], reasons = []) => {
         ...reasons.map(r => [r.value, r.label, '']),
     ];
     const refWs = XLSX.utils.aoa_to_sheet(refRows);
-    refWs['!cols'] = [20, 30, 44].map(w => ({ wch: w }));
+    refWs['!cols'] = [20, 30, 90].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, refWs, 'Reference');
 
     XLSX.writeFile(wb, 'Opening_Stock_Import_Template.xlsx');

@@ -5,10 +5,41 @@ import { useCurrentUser } from '../AuthContext';
 import AlertModal from '../common/AlertModal';
 
 // ── Download sample template (generated in-browser via SheetJS) ──────────────
-const downloadTemplate = () => {
+// Reference lists are read from the live masters, so the template always matches this company.
+const getJson = async (url) => {
+    try { const r = await fetch(url, { headers: authHeaders() }); return r.ok ? await r.json() : []; } catch { return []; }
+};
+const downloadTemplate = async () => {
+    const [types, cats, uoms] = await Promise.all([
+        getJson(`${variables.API_URL}item/types`),
+        getJson(`${variables.API_URL}item/categories`),
+        getJson(`${variables.API_URL}item/uoms`),
+    ]);
+    const typeList = (Array.isArray(types) ? types : []).filter(t => t.isActive !== false);
+    const yn = v => (v ? 'Yes' : 'No');
     const wb = XLSX.utils.book_new();
 
-    // ── Sheet 1: Item Master ──────────────────────────────────────────────────
+    // ── Sheet 1: How to fill ──────────────────────────────────────────────────
+    const howRows = [
+        ['HOW TO FILL THE ITEM MASTER SHEET'],
+        [''],
+        ['Required', 'ItemName, ItemTypeName, CategoryName, BudgetHeader, BaseUom. ItemCode blank = the system gives a code.'],
+        ['Item type', 'Decides if the item is kept in stock. See the "Item Types" sheet.'],
+        ['IsStockable', 'Leave BLANK. It is taken from the item type. A value that does not match the type is refused.'],
+        ['', 'Stockable types (Yes): goods that are received into and issued from the store.'],
+        ['', 'Not stockable (No): services, labour, subcontract, equipment hire, overhead, commission. They never go into stock;'],
+        ['', 'receiving them creates a Service Receipt. Hire of a crane, freight, customs, transport = NOT Material.'],
+        ['BaseUom', 'The unit the item is counted and stocked in. It cannot be changed once the item is used.'],
+        ['PurchaseUom / SalesUom', 'Leave BLANK or the same as BaseUom. Another unit: after the import add a unit conversion on the item page'],
+        ['', '(e.g. 1 BOX = 10 NOS), then choose that unit there.'],
+        ['Category / BudgetHeader / Type / UOM', 'May be the name, the code or the id from the reference sheets.'],
+        ['Rows with a problem', 'Are not imported; the result screen shows the reason for each row. The other rows are imported.'],
+    ];
+    const howWs = XLSX.utils.aoa_to_sheet(howRows);
+    howWs['!cols'] = [{ wch: 34 }, { wch: 120 }];
+    XLSX.utils.book_append_sheet(wb, howWs, 'How to fill');
+
+    // ── Sheet 2: Item Master ──────────────────────────────────────────────────
     const imHeaders = [
         'ItemCode', 'ItemName', 'ItemNameAr', 'ShortDescription',
         'CategoryName', 'BudgetHeader', 'ItemTypeName',
@@ -16,27 +47,28 @@ const downloadTemplate = () => {
         'Barcode', 'HSCode',
         'IsStockable', 'IsSaleable', 'IsPurchasable', 'IsActive',
     ];
-    // Sample rows use values that exist in the DB masters so they import as-is.
-    // Category / BudgetHeader / Item Type / UOM may be a name, code, or numeric id.
+    // IsStockable blank: it follows the item type. Purchase / sales unit = the base unit.
     const imSamples = [
-        ['ITM-001', 'GI Pipe 50mm',       'أنبوب مجلفن',   'GI pipe 50mm OD',            'Galvanized Iron', 'Steel Materials',      'Material',   'MTR', 'MTR', 'MTR', '6291041500213', '7306.30', 'YES', 'YES', 'YES', 'YES'],
-        ['ITM-002', 'Copper Cable 4mm',   '',               '4mm copper flex cable',      'Electrical',      'Electrical Materials', 'Material',   'MTR', 'MTR', 'MTR', '',              '8544.49', 'YES', 'YES', 'YES', 'YES'],
-        ['ITM-003', 'Welding Consumable', '',               'Consumable for welding',     'Consumable',      'Consumables',          'Consumable', 'NOS', 'NOS', 'NOS', '6291041500220', '',        'YES', 'YES', 'YES', 'YES'],
+        ['ITM-001', 'GI Pipe 50mm',        '', 'GI pipe 50mm OD',          'Galvanized Iron', 'Steel Materials',            'Material',       'MTR', 'MTR', 'MTR', '', '7306.30', '', 'YES', 'YES', 'YES'],
+        ['ITM-002', 'Welding Consumable',  '', 'Consumable for welding',   'Consumable',      'Consumables',                'Consumable',     'NOS', '',    '',    '', '',        '', 'YES', 'YES', 'YES'],
+        ['ITM-003', 'Hire of 25 ton crane','', 'Crane hire with operator', 'Logistic, plant Hire, customs etc', 'Transportation & Logistics', 'Equipment Hire', 'DAY', '',    '',    '', '',        '', 'NO',  'YES', 'YES'],
     ];
     const imWs = XLSX.utils.aoa_to_sheet([imHeaders, ...imSamples]);
-    imWs['!cols'] = [12, 32, 22, 36, 22, 20, 18, 10, 10, 10, 16, 12, 11, 11, 13, 11].map(w => ({ wch: w }));
-
-    // YES/NO dropdown validation on flag columns (cols M–P = index 12–15)
-    const yesNoDV = {
-        type: 'list', formula1: '"YES,NO"', showErrorMessage: true,
-        errorTitle: 'Invalid', error: 'Enter YES or NO', sqref: 'M2:P10000',
-    };
+    imWs['!cols'] = [12, 32, 22, 36, 22, 26, 18, 10, 12, 10, 16, 12, 11, 11, 13, 11].map(w => ({ wch: w }));
     if (!imWs['!dataValidations']) imWs['!dataValidations'] = [];
-    imWs['!dataValidations'].push(yesNoDV);
-
+    imWs['!dataValidations'].push({ type: 'list', formula1: '"YES,NO"', showErrorMessage: true, errorTitle: 'Invalid', error: 'Enter YES or NO', sqref: 'N2:P10000' });
     XLSX.utils.book_append_sheet(wb, imWs, 'Item Master');
 
-    // ── Sheet 2: Item Variants ────────────────────────────────────────────────
+    // ── Sheet 3: Item Types (live) ────────────────────────────────────────────
+    const typeRows = [['Item Type', 'Code', 'Kept in stock (Stockable)', 'Service', 'Asset', 'What it means']]
+        .concat(typeList.map(t => [t.typeName, t.typeCode || '', yn(t.isStockable), yn(t.isService), yn(t.isAsset),
+            t.isStockable ? 'Goods: received into the store and issued from it'
+                          : 'Never in stock: receiving it creates a Service Receipt; it cannot be adjusted or transferred']));
+    const typeWs = XLSX.utils.aoa_to_sheet(typeRows);
+    typeWs['!cols'] = [26, 10, 24, 9, 8, 80].map(w => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, typeWs, 'Item Types');
+
+    // ── Sheet 4: Item Variants ────────────────────────────────────────────────
     const varHeaders = [
         'ItemCode', 'SKUCode',
         'Brand', 'Model', 'Colour', 'Size', 'Grade',
@@ -50,48 +82,24 @@ const downloadTemplate = () => {
     ];
     const varSamples = [
         ['ITM-001', 'ITM-001-A', 'ASTM',  'SCH40',  'Black', '50mm',  'A106-B', 'SP-5001',  'MFR-SP50',  45.50, 55.00, 'AED', 3.20, 'KG', 10,  500, 50, 14, '',  'UNITED ARAB EMIRATES', 'YES', 'YES'],
-        ['ITM-001', 'ITM-001-B', 'ASTM',  'SCH80',  'Black', '50mm',  'A106-B', 'SP-5002',  'MFR-SP50H', 62.00, 75.00, 'AED', 4.15, 'KG', 10,  300, 30, 14, '',  'UNITED ARAB EMIRATES', 'NO',  'YES'],
-        ['ITM-002', 'ITM-002-A', 'Nexans','NYY-J',   'Red',   '4mm2',  '',       'NC-4001',  '',          18.75, 22.00, 'AED', 0.45, 'KG', 5,   200, 20, 21, '',  'FRANCE',                'YES', 'YES'],
     ];
     const varWs = XLSX.utils.aoa_to_sheet([varHeaders, ...varSamples]);
     varWs['!cols'] = [12, 14, 15, 15, 11, 11, 11, 18, 20, 13, 11, 11, 10, 10, 13, 13, 12, 12, 12, 22, 10, 10].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, varWs, 'Item Variants');
 
-    // ── Sheet 3: Reference Data (valid values from the live masters) ──────────
-    // A cell in the Item Master sheet may use the Code, the Name, or the id.
-    const uomRef = [
-        ['EA', 'Each'], ['PCS', 'Pieces'], ['NOS', 'Numbers'], ['MTR', 'Metre'],
-        ['CM', 'Centimetre'], ['MM', 'Millimetre'], ['FT', 'Feet'], ['INCH', 'Inch'],
-        ['KG', 'Kilogram'], ['GM', 'Gram'], ['TON', 'Metric Ton'], ['LTR', 'Litre'],
-        ['ML', 'Millilitre'], ['GAL', 'Gallon'], ['M3', 'Cubic Metre'], ['BOX', 'Box'],
-        ['BAG', 'Bag'], ['DRUM', 'Drum'], ['PLT', 'Pallet'], ['HR', 'Hour'],
-        ['DAY', 'Day'], ['MTH', 'Month'], ['JOB', 'Job'], ['LS', 'Lump Sum'], ['LOT', 'Lot'],
-    ];
-    const typeRef = ['Material', 'Service', 'Equipment', 'Consumable', 'Labour',
-        'Subcontract', 'Equipment Hire', 'Overhead', 'Commission / Agency Fee'];
-    const catRef = ['Aluminium', 'Bellow', 'Consumable', 'Container', 'Electrical',
-        'Enclosure Accessories', 'Fastener', 'Free issue material', 'Galvanized Iron',
-        'Gas', 'HVAC systems', 'Hydraulic', 'Instrumentation', 'Insulation'];
-    const budgetRef = ['Steel Materials', 'Electrical Materials', 'Consumables', 'Pipes & Fittings',
-        'Instrumentation', 'Insulation Materials', 'Non Ferrous Materials', 'Enclosure Accessories',
-        'Bought Outs', 'Sub Contract', 'Miscellaneous'];
-    const curRef = ['AED', 'USD', 'EUR', 'GBP', 'SAR', 'QAR', 'KWD', 'OMR', 'INR'];
-
-    const refHeader = ['UOM Code', 'UOM Name', '', 'Item Type', '', 'Category (examples)', '', 'Budget Header (examples)', '', 'Currency'];
-    const maxLen = Math.max(uomRef.length, typeRef.length, catRef.length, budgetRef.length, curRef.length);
-    const refRows = [refHeader];
-    for (let i = 0; i < maxLen; i++) {
-        refRows.push([
-            uomRef[i]?.[0] || '', uomRef[i]?.[1] || '', '',
-            typeRef[i] || '', '',
-            catRef[i] || '', '',
-            budgetRef[i] || '', '',
-            curRef[i] || '',
-        ]);
+    // ── Sheet 5: Units and categories (live) ─────────────────────────────────
+    const uomList = (Array.isArray(uoms) ? uoms : []).filter(u => u.isActive !== false);
+    const catList = (Array.isArray(cats) ? cats : []).filter(c => c.isActive !== false);
+    const catName = id => catList.find(c => c.categoryId === id)?.categoryName || '';
+    const refRows = [['UOM Code', 'UOM Name', '', 'Category', 'Parent category', 'Category code']];
+    const n = Math.max(uomList.length, catList.length);
+    for (let i = 0; i < n; i++) {
+        const u = uomList[i], c = catList[i];
+        refRows.push([u?.uomCode || '', u?.uomName || '', '', c?.categoryName || '', c ? catName(c.parentCategoryId) : '', c?.categoryCode || '']);
     }
     const refWs = XLSX.utils.aoa_to_sheet(refRows);
-    refWs['!cols'] = [10, 16, 3, 24, 3, 26, 3, 26, 3, 10].map(w => ({ wch: w }));
-    XLSX.utils.book_append_sheet(wb, refWs, 'Reference Data');
+    refWs['!cols'] = [10, 18, 3, 34, 24, 14].map(w => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, refWs, 'Units and Categories');
 
     XLSX.writeFile(wb, 'Item_Master_Import_Template.xlsx');
 };

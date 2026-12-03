@@ -128,6 +128,18 @@ const BomImportModal = ({ bomHeaderId, sections = [], onClose, onImported }) => 
             XLSX.utils.book_append_sheet(wb, itemWs, 'Items');
         }
 
+        const howWs = XLSX.utils.aoa_to_sheet([
+            ['HOW TO FILL THE BOM LINES SHEET'],
+            [''],
+            ['ItemCode', 'An existing active item. Goods (Material, Equipment, Consumable) become stock when received.'],
+            ['', 'Service, labour, subcontract and hire items are allowed on a BOM as cost lines; they never go into stock.'],
+            ['UOM', "Blank = the item's base unit. Another unit is accepted only when the item has a unit conversion to it"],
+            ['', '(add it on the item page, e.g. 1 SET = 1 EA, 1 ROLL = 30 MTR). Otherwise the row is refused with the reason.'],
+            ['Section', 'A section of this BOM job type (see the Sections sheet).'],
+            ['Rows with a problem', 'Are not imported; the result screen shows the reason for each row.'],
+        ]);
+        howWs['!cols'] = [{ wch: 22 }, { wch: 110 }];
+        XLSX.utils.book_append_sheet(wb, howWs, 'How to fill');
         XLSX.writeFile(wb, 'BOM_Lines_Import_Template.xlsx');
         setTplLoading(false);
     };
