@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { variables, authHeaders } from '../../../Variable';
+import ItemUomField from '../../../common/ItemUomField';
 import { useCurrentUser } from '../../../AuthContext';
 import ConfirmModal from '../../../common/ConfirmModal';
 import { useLookup } from '../../../LookupContext';
@@ -112,9 +113,8 @@ const LineStatusBadge = ({ status }) => {
 // ── IssueRequestLinesTab ──────────────────────────────────────
 const IssueRequestLinesTab = ({ issueRequest, lines, onRefresh }) => {
     const currentUser                  = useCurrentUser();
-    const { lookups, getStatusConfig } = useLookup();
+    const { getStatusConfig }          = useLookup();
     const { isReq }                    = useFieldConfig('STOCK_ISSUE_REQUEST_LINE');
-    const { uoms }                     = lookups;
     const { canDo }                    = usePermission();
 
     const canEdit = (getStatusConfig('ISR', issueRequest.status)?.canEdit ?? (issueRequest.status === 'Draft'))
@@ -584,12 +584,8 @@ const IssueRequestLinesTab = ({ issueRequest, lines, onRefresh }) => {
                             </div>
                             <div className="prd-lf-field">
                                 <label>UOM</label>
-                                <select className="prd-lf-input" name="uomId" value={form.uomId} onChange={handle}>
-                                    <option value="">— None —</option>
-                                    {(uoms || []).map(u => (
-                                        <option key={u.id} value={u.id}>{u.name}</option>
-                                    ))}
-                                </select>
+                                <ItemUomField itemId={form.item?.itemId} uomId={form.uomId} setDefault={false}
+                                    onChange={v => setForm(p => ({ ...p, uomId: v.uomId }))} />
                             </div>
                         </div>
 

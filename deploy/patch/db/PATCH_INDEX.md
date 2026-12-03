@@ -1,7 +1,7 @@
 # Synergy patch register (matches proj.TBL_DB_PATCH)
 
 From 2026-11-18 only: every new DB patch is a numbered file in this folder, records itself in ``proj.TBL_DB_PATCH`` (number, date, user), and is listed here. No old data is back-filled in any database.
-SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029 and 0030 (2026-12-01); the next number is 0031.
+SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029 and 0030 (2026-12-01); UAE data 0031 is not run on dev; the next number is 0032.
 
 ## Procedure for every delivery
 1. Next free number, ``NNNN_short_name.sql``. First batch fails if the ledger table is missing; last batch inserts the ledger row (pattern: ``template_patch.sql``). From 0003 the row is written only if no batch failed and the patch's own check passes.
@@ -39,6 +39,7 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029 and 00
 | 0024 | 0024_unit_change_blocks.sql | a unit cannot be changed or mismatched once saved lines depend on it (needs 0016) | run | run |
 | 0025 | 0025_block_inactive_items.sql | an inactive item cannot be put to new use | run | run |
 | 0026 | 0026_garbled_messages.sql | strange characters removed from two approval messages | run | run |
+| 0031 | 0031_data_correction_uae_supplier_rates_units.sql | data correction, UAE: supplier AH-2117 country, rates, 6 unit answers | never | run |
 | 0030 | 0030_stock_transfer_actions.sql | Stock Transfer menu gets Add / Edit / View actions and grants | run | run |
 | 0029 | 0029_all_or_nothing_saves.sql | a save that fails half way leaves nothing behind | run | run |
 | 0027 | 0027_data_correction_india_goods_items.sql | data correction, India: 35 goods items leave the service type | run | never |

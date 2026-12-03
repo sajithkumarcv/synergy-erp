@@ -4,6 +4,7 @@ import { useCurrentUser } from '../../AuthContext';
 import { fmt } from '../jobConstants';
 import AlertModal from '../../common/AlertModal';
 import ConfirmModal from '../../common/ConfirmModal';
+import ItemUomField from '../../common/ItemUomField';
 
 const MAT_STATUS = {
   Open:      { bg: '#dbeafe', color: '#1e40af' },
@@ -420,11 +421,8 @@ const MaterialsTab = ({ job, onRefresh }) => {
                   />
                 </td>
                 <td>
-                  <select className="mat-input mat-input-sm" value={addRow.uomId}
-                    onChange={e => setAddRow(p => ({ ...p, uomId: Number(e.target.value) }))}>
-                    <option value="">UOM</option>
-                    {uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode}</option>)}
-                  </select>
+                  <ItemUomField itemId={addRow.componentItemId} uomId={addRow.uomId ? String(addRow.uomId) : ''} className="mat-input mat-input-sm" setDefault={false}
+                    onChange={v => setAddRow(p => ({ ...p, uomId: Number(v.uomId) || 0 }))} />
                 </td>
                 <td>
                   <input type="number" className="mat-input mat-input-sm mat-input-num" min="0.0001" step="any"

@@ -7,6 +7,7 @@ import { useLookup } from '../../../LookupContext';
 import { fmt } from '../../inventoryConstants';
 import { useFieldConfig } from '../../../FieldConfigContext';
 import AmountInput from '../../../common/AmountInput';
+import ItemUomField from '../../../common/ItemUomField';
 import AdjustmentImportModal from '../AdjustmentImportModal';
 import { fmtPrice } from '../../../common/fmtPrice';
 
@@ -116,7 +117,7 @@ const LineEditor = ({ uoms, reasons, onSave, onCancel, initial }) => {
     // On item pick, default the UOM to the item's base UOM (if none chosen yet)
     const handleItemSelect = (it) => {
         setSelItem(it);
-        if (it && it.baseUomId && !uomId) setUomId(String(it.baseUomId));
+        if (it && it.baseUomId) setUomId(String(it.baseUomId));
     };
 
     const submit = async () => {
@@ -161,10 +162,8 @@ const LineEditor = ({ uoms, reasons, onSave, onCancel, initial }) => {
                     </div>
                     <div style={{ flex: '0 0 90px' }}>
                         <div style={LBL}>UOM</div>
-                        <select className="pf-input" value={uomId} onChange={e => setUomId(e.target.value)}>
-                            <option value="">—</option>
-                            {uoms.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                        </select>
+                        <ItemUomField itemId={selItem?.itemId} uomId={uomId} className="pf-input" setDefault={false}
+                            onChange={v => setUomId(v.uomId)} />
                     </div>
                     <div style={{ flex: '0 0 100px' }}>
                         <div style={LBL}>Unit Cost</div>

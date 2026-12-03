@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { variables, authHeaders } from '../../../Variable';
+import ItemUomField from '../../../common/ItemUomField';
 import { useCurrentUser } from '../../../AuthContext';
 import ConfirmModal from '../../../common/ConfirmModal';
 import { useLookup } from '../../../LookupContext';
@@ -103,8 +104,7 @@ const IssueItemSearch = ({ value, onSelect, costingType, jobId, requestId }) => 
 // ── IssueLinesTab ─────────────────────────────────────────────
 const IssueLinesTab = ({ issue, lines, onRefresh }) => {
     const currentUser              = useCurrentUser();
-    const { lookups, getStatusConfig } = useLookup();
-    const { uoms }                 = lookups;
+    const { getStatusConfig } = useLookup();
     const { isReq }                = useFieldConfig('ISSUE_LINE');
 
     const { canDo }  = usePermission();
@@ -707,10 +707,8 @@ const IssueLinesTab = ({ issue, lines, onRefresh }) => {
                             </div>
                             <div className="prd-lf-field">
                                 <label>UOM</label>
-                                <select className="prd-lf-input" name="uomId" value={form.uomId} onChange={handle}>
-                                    <option value="">— UOM —</option>
-                                    {(uoms || []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                                </select>
+                                <ItemUomField itemId={form.item?.itemId} uomId={form.uomId} setDefault={false}
+                                    onChange={v => handle({ target: { name: 'uomId', value: v.uomId } })} />
                             </div>
                             <div className="prd-lf-field">
                                 <label>

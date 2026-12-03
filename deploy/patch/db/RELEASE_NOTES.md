@@ -15,6 +15,13 @@
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
 
+### 0031 Data correction, UAE: supplier country, rates, unit answers
+- Supplier `AH-2117` (Al Hilal) set to the United Arab Emirates (address only said "S").
+- Rates, AED for 1 unit: SAR 0.979333 and QAR 1.008929 (pegged to the dollar), INR 0.0385 and SGD 2.70 (as given on 02 Dec). They were 26.0 (INR), 0.0245 (SGD), 1.0 (SAR), 1.01 (QAR). No order, job or supplier uses these currencies yet.
+- Six unit conversions: `112209` SET = EA 1 (27 sets = 27 plates, PR-26-0153), conduits `151064`-`151067` 1 MTR = 0.033333 ROLL (30 m roll), `151114` NOS = ROLL 1 (2 NOS = 2 rolls).
+- Still blocked: 13 heat-shrink / ferrule-tube lines of PR-26-0015 until the metres in a roll are known (`Synergy_UAE_units_to_answer.xlsx`).
+- File `3_UAE_supplier_rates_units.sql`. **Tested:** temporary copy of the UAE restore (dropped): applied, second run skipped; the list of open lines without a conversion fell from 19 to 13. Not run on the UAE copy itself.
+
 ### 0030 Stock transfer actions (both)
 - **Fault:** the Stock Transfer menu had no Add / Edit / View actions in either company database (and on SYNERP), so no user, not even Admin, saw "New Transfer" or could edit a draft transfer.
 - **Fix:** the three actions are added. Add and Edit go to ADMIN and to the roles that can open the menu and add issue notes (PROC_OFF, PROC_MGR, SR_PROJ_MNGR_L2, DEPT_HEAD, STORE_01); View to every role that opens the menu. A grant switched off by hand is not touched.
@@ -173,3 +180,4 @@
 - Service Receipt status change: the refusal reason is shown instead of "Error changing status." (0017).
 - GRN screens: invoice date; Supplier list: approval filter; Job page: approval strip.
 - Issue note and stock screens for the FIFO patches above.
+- Unit on a line (PR, PO, Issue, Issue Request, Stock Adjustment, Job Materials): only the item's own unit and units that have a conversion are offered; the item's unit is filled in. Users with the item Edit right can add a missing unit on the spot ("1 SET = ? EA"). Screen test passed 03 Dec on SYNERP (Job Materials compiled, not clicked).

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { variables, authHeaders } from '../../../Variable';
+import ItemUomField from '../../../common/ItemUomField';
 import { useCurrentUser } from '../../../AuthContext';
 import { useLookup } from '../../../LookupContext';
 import { usePermission } from '../../../PermissionContext';
@@ -908,7 +909,7 @@ const PoLinesTab = ({ po, onRefresh, initialPrId }) => {
         setForm(p => ({ ...p, [name]: value }));
         if (name === 'itemId' && value) {
             const found = (itemLookup || []).find(i => String(i.id) === value);
-            if (found) setForm(p => ({ ...p, itemId: value, itemCode: found.code || '', itemDesc: found.name || '' }));
+            if (found) setForm(p => ({ ...p, itemId: value, itemCode: found.code || '', itemDesc: found.name || '', uomId: '', uomName: '' }));
         }
         if (name === 'uomId' && value) {
             const found = (uoms || []).find(u => String(u.id) === value);
@@ -1608,10 +1609,8 @@ const PoLinesTab = ({ po, onRefresh, initialPrId }) => {
                                     </div>
                                     <div className="prd-lf-field">
                                         <label>UOM</label>
-                                        <select className="prd-lf-input" name="uomId" value={form.uomId} onChange={handle}>
-                                            <option value="">— UOM —</option>
-                                            {(uoms || []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                                        </select>
+                                        <ItemUomField itemId={form.itemId} uomId={form.uomId}
+                                            onChange={v => setForm(p => ({ ...p, uomId: v.uomId, uomName: v.uomName }))} />
                                     </div>
                                     <div className="prd-lf-field">
                                         <label>Unit Price</label>
