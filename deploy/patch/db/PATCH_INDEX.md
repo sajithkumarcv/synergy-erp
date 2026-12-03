@@ -48,7 +48,7 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0027 | 0027_data_correction_india_goods_items.sql | data correction, India: 35 goods items leave the service type | run | never |
 | 0028 | 0028_data_correction_india_po_price.sql | data correction, India: 7 receipt lines to the revised order price (approved by accounts 03 Dec) | run | never |
 
-From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033 included), then India 0018, 0027, 0028. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
+From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033 included), then India 0018, 0027, 0028, 0034 and UAE 0031. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
 India's ledger will have a gap at 0014 (0023 is not used; 0018, 0027, 0028 until they are run), UAE's at 0013, 0018, 0022 and 0023: read the rows, not only the highest number.
 
 ## Deployments
