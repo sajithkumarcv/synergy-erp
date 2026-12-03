@@ -32,7 +32,7 @@ GO
 -- INDIA data correction: service and subcontract work held as stock (SYNERPINDIA only).
 -- Run after patch 0017 (2026-12-01e). One transaction: everything or nothing. Safe to re-run.
 --  1. The stock of the listed service items is taken out with ledger rows of type SVC-CORR (history stays).
---  2. A Service Receipt is created for each GRN that received them (the PO quantity is not changed).
+--  2. (03 Dec) No Service Receipts are created: the GRN stays the only receipt document (see 2026-12-03c).
 -- Not included: items that look like physical goods, or need the client's answer
 --  (see Synergy_India_item_types_to_confirm.xlsx). Their stock stays as it is.
 
@@ -79,24 +79,6 @@ SET b.QtyOnHand = b.QtyOnHand - x.Qty, b.QtyJobStock = ISNULL(b.QtyJobStock, 0) 
 FROM proj.TBL_STOCK_BALANCE b
 JOIN (SELECT ItemId, SUM(Qty) AS Qty, SUM(CASE WHEN IsJobStock = 1 THEN Qty ELSE 0 END) AS JobQty FROM @P GROUP BY ItemId) x ON x.ItemId = b.ItemId;
 
--- service receipts for the GRNs that brought these items in
-DECLARE @before INT = (SELECT COUNT(*) FROM proj.TBL_SRV_HEADER WHERE GrnId IS NOT NULL);
-DECLARE @g INT;
-DECLARE c CURSOR LOCAL STATIC FOR
-    SELECT DISTINCT h.GrnId FROM proj.TBL_GRN_HEADER h
-    JOIN proj.TBL_GRN_DETAIL d ON d.GrnId = h.GrnId AND d.IsActive = 1
-    JOIN @I i ON i.ItemId = d.ItemId
-    WHERE h.IsActive = 1 AND h.Status IN ('Received', 'Invoiced')
-    ORDER BY h.GrnId;
-OPEN c;
-FETCH NEXT FROM c INTO @g;
-WHILE @@FETCH_STATUS = 0
-BEGIN
-    EXEC proj.sp_CreateSrvFromGrn @g, N'DATA_FIX_20261201';
-    FETCH NEXT FROM c INTO @g;
-END
-CLOSE c; DEALLOCATE c;
-
 -- the item flag follows the item type: a service item is not marked stockable
 UPDATE i SET i.IsStockable = 0, i.ModifiedBy = N'DATA_FIX_20261201', i.ModifiedDate = GETDATE()
 FROM proj.TBL_ITEM i JOIN @I x ON x.ItemId = i.ItemId WHERE i.IsStockable = 1;
@@ -105,8 +87,7 @@ COMMIT;
 
 SELECT @rows AS stock_pools_taken_out,
        (SELECT COUNT(DISTINCT ItemId) FROM @P) AS items,
-       CAST((SELECT ISNULL(SUM(Val), 0) FROM @P) AS DECIMAL(18,2)) AS stock_value_removed,
-       (SELECT COUNT(*) FROM proj.TBL_SRV_HEADER WHERE GrnId IS NOT NULL) - @before AS service_receipts_created;
+       CAST((SELECT ISNULL(SUM(Val), 0) FROM @P) AS DECIMAL(18,2)) AS stock_value_removed;
 GO
 IF @@ERROR <> 0 BEGIN INSERT #patch_failed VALUES (3); SET NOEXEC ON; END
 GO
@@ -117,7 +98,7 @@ IF OBJECT_ID(N'proj.TBL_DB_PATCH') IS NOT NULL AND EXISTS (SELECT 1 FROM proj.TB
 ELSE IF NOT EXISTS (SELECT 1 FROM #patch_failed)
     AND (NOT EXISTS (SELECT 1 FROM proj.TBL_STOCK_BALANCE b JOIN proj.TBL_ITEM i ON i.ItemId = b.ItemId WHERE i.ItemCode IN (N'4001', N'HYD20 ENC', N'TRANS HYD', N'15590') AND b.QtyOnHand > 0.0001))
 BEGIN
-    INSERT proj.TBL_DB_PATCH (PatchNo, FileName, Description) VALUES (18, N'0018_data_correction_india_service_stock.sql', N'Data (India): service and subcontract stock taken out; service receipts created.');
+    INSERT proj.TBL_DB_PATCH (PatchNo, FileName, Description) VALUES (18, N'0018_data_correction_india_service_stock.sql', N'Data (India): service and subcontract stock taken out.');
     PRINT 'Patch 0018 applied and recorded.';
 END
 ELSE

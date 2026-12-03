@@ -28,7 +28,7 @@ const downloadTemplate = async () => {
         ['IsStockable', 'Leave BLANK. It is taken from the item type. A value that does not match the type is refused.'],
         ['', 'Stockable types (Yes): goods that are received into and issued from the store.'],
         ['', 'Not stockable (No): services, labour, subcontract, equipment hire, overhead, commission. They never go into stock;'],
-        ['', 'receiving them creates a Service Receipt. Hire of a crane, freight, customs, transport = NOT Material.'],
+        ['', 'they are received on the GRN without adding stock. Hire of a crane, freight, customs, transport = NOT Material.'],
         ['BaseUom', 'The unit the item is counted and stocked in. It cannot be changed once the item is used.'],
         ['PurchaseUom / SalesUom', 'Leave BLANK or the same as BaseUom. Another unit: after the import add a unit conversion on the item page'],
         ['', '(e.g. 1 BOX = 10 NOS), then choose that unit there.'],
@@ -63,7 +63,7 @@ const downloadTemplate = async () => {
     const typeRows = [['Item Type', 'Code', 'Kept in stock (Stockable)', 'Service', 'Asset', 'What it means']]
         .concat(typeList.map(t => [t.typeName, t.typeCode || '', yn(t.isStockable), yn(t.isService), yn(t.isAsset),
             t.isStockable ? 'Goods: received into the store and issued from it'
-                          : 'Never in stock: receiving it creates a Service Receipt; it cannot be adjusted or transferred']));
+                          : 'Never in stock: received on the GRN without adding stock; it cannot be adjusted or transferred']));
     const typeWs = XLSX.utils.aoa_to_sheet(typeRows);
     typeWs['!cols'] = [26, 10, 24, 9, 8, 80].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, typeWs, 'Item Types');

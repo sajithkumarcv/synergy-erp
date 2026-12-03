@@ -25,6 +25,15 @@ const PoImportModal = ({ srv, onClose, onImported }) => {
     const [qtys,      setQtys]      = useState({});   // poLineId → qty string
     const [importing, setImporting] = useState(false);
     const [error,     setError]     = useState('');
+    const [poLineCount, setPoLineCount] = useState(0);   // all PO lines; minus the service lines = goods lines (received on a GRN)
+
+    useEffect(() => {
+        // all lines of the PO, to tell the user how many goods lines belong on a GRN
+        fetch(`${variables.API_URL}purchaseorder/lines/${srv.poId}`, { headers: authHeaders() })
+            .then(r => r.ok ? r.json() : [])
+            .then(all => setPoLineCount(prev => (Array.isArray(all) ? all.filter(x => x.isActive !== false).length : prev)))
+            .catch(() => {});
+    }, [srv.poId]);
 
     useEffect(() => {
         setLoading(true);
@@ -134,13 +143,19 @@ const PoImportModal = ({ srv, onClose, onImported }) => {
                     <button onClick={onClose} style={{ background: 'rgba(255,255,255,.15)', border: 'none', color: '#fff', width: 28, height: 28, borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>✕</button>
                 </div>
 
+                {/* goods lines of the same PO are received on a GRN */}
+                {!loading && poLineCount - lines.length > 0 && (
+                    <div style={{ padding: '10px 16px', background: '#fffbeb', borderBottom: '1px solid #fde68a', fontSize: 12, color: '#92400e' }}>
+                        ⚠️ This PO also has <strong>{poLineCount - lines.length}</strong> goods line(s). Goods are received on a <strong>GRN</strong> (Procurement › GRN), not on a Service Receipt.
+                    </div>
+                )}
                 {/* Body */}
                 <div style={{ flex: 1, overflow: 'auto' }}>
                     {loading ? (
                         <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>Loading PO lines…</div>
                     ) : lines.length === 0 ? (
                         <div style={{ padding: 40, textAlign: 'center', color: '#94a3b8', fontStyle: 'italic' }}>
-                            No service/subcontract lines found on this PO.
+                            No service/subcontract lines found on this PO. Receive it on a GRN (Procurement › GRN).
                         </div>
                     ) : (
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>

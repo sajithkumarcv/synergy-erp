@@ -572,7 +572,7 @@ const GrnLinesTab = ({ grn, onRefresh }) => {
     // Lines whose UOM differs from the item's base UOM but have no conversion
     // defined — these will block the GRN from being received until fixed.
     const missingConvLines = lines.filter(l => l.conversionMissing);
-    // Service items add no stock; receiving the GRN creates their Service Receipt
+    // Service items add no stock; the GRN itself is their receipt (no automatic Service Receipt since 03 Dec)
     const serviceLines = lines.filter(l => l.isServiceItem);
     const serviceSrvNo = serviceLines.find(l => l.srvNo)?.srvNo;
 
@@ -626,11 +626,9 @@ const GrnLinesTab = ({ grn, onRefresh }) => {
                 {serviceLines.length > 0 && grn.status !== 'Cancelled' && (
                     <div style={{ padding: '10px 14px', background: '#fffbeb', borderBottom: '1px solid #fde68a', fontSize: 12, color: '#92400e' }}>
                         ⚠️ <strong>{serviceLines.length} line(s) are service items: no stock is added.</strong>{' '}
-                        {grn.status === 'Draft'
-                            ? 'A Service Receipt is created automatically when this GRN is received.'
-                            : serviceSrvNo
-                                ? <>Service Receipt <strong>{serviceSrvNo}</strong> was created from this GRN.</>
-                                : 'This GRN was received before service items stopped adding stock.'}
+                        {serviceSrvNo
+                            ? <>Service Receipt <strong>{serviceSrvNo}</strong> was created from this GRN earlier.</>
+                            : 'This GRN is their receipt; the cost stays on the PO and the job.'}
                         {' '}Items: {serviceLines.map(l => l.itemCode || l.itemDesc).join(', ')}.
                     </div>
                 )}

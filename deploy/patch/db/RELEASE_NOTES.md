@@ -7,13 +7,25 @@
 | Database | SYNERPINDIA | SYNERPUAE |
 | Last patch before | 0002 (on the 01 Dec backup) | 0002 (on the 01 Dec backup) |
 | 1. company data file | `1_INDIA_data.sql`: 0013, 0022 | `1_UAE_data.sql`: 0014 |
-| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032, 0033 | the same |
+| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032, 0033, 0035, 0036 | the same |
 | 3. company file | `3_INDIA_service_stock.sql`: 0018 | none |
 | API build | not built yet | not built yet |
 | Web build | not built yet | not built yet |
 
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
+
+### 0036 Service Receipt for services only; no double receipt (both)
+- **Fault 1:** the database did not check the item type on a Service Receipt line, so a goods item could be put there (no stock would ever be added).
+- **Fault 2 (found in the test of 03 Dec):** a PO line already confirmed on a Service Receipt could still be received on a GRN (PO showed 2 received of 1 ordered), also when the GRN was saved as a draft before the Service Receipt.
+- **Fix:** a goods item on a Service Receipt line is refused ("... is received on a GRN, not on a Service Receipt"); the GRN line check counts Service Receipt quantities; receiving a GRN refuses a line beyond its ordered quantity. The Service Receipt import window says when the PO also has goods lines (received on a GRN).
+- **Tested:** SYNERP 03 Dec, every case built on a test PO and rolled back: material only (GRN), service only (GRN), service only (Service Receipt), mixed (one GRN), Service Receipt on a Steel PO refused, goods line on a Service Receipt refused, GRN after a Service Receipt refused (line and receive), Service Receipt after a GRN refused, partial GRNs 6 + 4 of 10 accepted and the 11th refused.
+
+### 0035 No automatic Service Receipt from a GRN (both)
+- **Why:** the GRN and the automatic Service Receipt recorded the same receipt twice (decided 03 Dec). Other ERPs keep one receipt document.
+- **Fix:** receiving a GRN no longer creates a Service Receipt. Goods lines add stock; service lines add no stock and the GRN is their receipt. Job cost still comes from the PO, so no job figure changes; the job's service total now counts service lines received on a GRN plus service receipts entered by hand.
+- **Users notice:** one GRN covers a PO with goods and service lines. The Service Receipt screen stays for service POs that are not received on a GRN.
+- **Tested:** SYNERP 03 Dec: GRN with a goods and a service line received: goods stocked, service no stock and no Service Receipt (rolled back).
 
 ### 0034 Data correction, India: units of unused items and unraised BOM lines (file 7)
 - 12 items that never had stock and whose every line uses one other unit take that unit (7 copper wires NOS -> MTR, hose pipes 50016 / 50017 -> MTR, patch cord 1221 -> NOS, tarpaulin PKM1 -> NOS, bolt 139554 -> EA).
@@ -111,16 +123,16 @@
 
 ### 0018 Data correction, India: service stock (after 0017; approved by accounts 03 Dec)
 - Stock of 38 service and subcontract items taken out: INR 18,092,748 (ledger rows of type SVC-CORR; history stays).
-- A Service Receipt is created for each GRN that received them (142 GRNs); PO quantities are not changed.
+- No Service Receipts are created (03 Dec, see 0035); PO quantities are not changed.
 - **Accounts:** about INR 209,997 of this is on an in-house job and will then be in no job's cost.
 - **Left as stock until the client answers:** items that look like goods or need confirmation (INR 1,131,932).
 - **Undo:** backup.
 
 ### 0017 Service items add no stock (both)
 - **Why:** GRN put service and subcontract work into inventory.
-- **Users notice:** the GRN screen warns that no stock is added; receiving creates a Service Receipt linked to the GRN; cancelling the GRN cancels it; it cannot be cancelled by itself and is not offered again for supplier invoicing; a manual Service Receipt cannot exceed the PO quantity left; a service item cannot be adjusted or transferred into stock.
+- **Users notice:** the GRN screen warns that no stock is added; receiving adds no stock for the service line (since 0035 no automatic Service Receipt); a manual Service Receipt cannot exceed the PO quantity left; a service item cannot be adjusted or transferred into stock.
 - **Also:** an item's type can be corrected from service to goods at any time, goods to service only without stock. The GRN line warning for a missing unit conversion now reaches the screen.
-- **Check:** receive a GRN with a service item: no stock, a Service Receipt appears.
+- **Check:** receive a GRN with a service item: no stock is added for it.
 - **Undo:** restore the changed procedures from the backup and drop `TR_StockLedger_NoServiceStock`.
 
 ### 0016 Item and unit data locked once used (both; screen test passed 01 Dec)

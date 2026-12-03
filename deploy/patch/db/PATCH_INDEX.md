@@ -1,7 +1,7 @@
 # Synergy patch register (matches proj.TBL_DB_PATCH)
 
 From 2026-11-18 only: every new DB patch is a numbered file in this folder, records itself in ``proj.TBL_DB_PATCH`` (number, date, user), and is listed here. No old data is back-filled in any database.
-SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030, 0032 and 0033 (0032, 0033 on 2026-12-03); UAE data 0031 is not run on dev; the next number is 0035 (0034 is India data, not run on dev).
+SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030, 0032, 0033, 0035 and 0036 (0032-0036 on 2026-12-03); UAE data 0031 is not run on dev; the next number is 0037 (0034 is India data, not run on dev).
 
 ## Procedure for every delivery
 1. Next free number, ``NNNN_short_name.sql``. First batch fails if the ledger table is missing; last batch inserts the ledger row (pattern: ``template_patch.sql``). From 0003 the row is written only if no batch failed and the patch's own check passes.
@@ -30,7 +30,7 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0015 | 0015_unit_conversion_check.sql | wrong unit refused at entry | run | run |
 | 0016 | 0016_lock_item_unit_after_use.sql | item and unit data locked once used | run | run |
 | 0017 | 0017_service_items_no_stock.sql | service items received without stock, with an automatic service receipt | run | run |
-| 0018 | 0018_data_correction_india_service_stock.sql | data correction, India: service stock taken out (needs 0017) | run | never |
+| 0018 | 0018_data_correction_india_service_stock.sql | data correction, India: service stock taken out (needs 0017; no service receipts since 03 Dec) | run | never |
 | 0019 | 0019_lock_job_type_currency_base.sql | job type, job currency, job type settings and base currency locked | run | run |
 | 0020 | 0020_add_currency.sql | a new currency can be added from the Admin screen | run | run |
 | 0021 | 0021_stock_value_speed.sql | stock value calculated once, same figures (needs 0006, 0007) | run | run |
@@ -39,6 +39,8 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0024 | 0024_unit_change_blocks.sql | a unit cannot be changed or mismatched once saved lines depend on it (needs 0016) | run | run |
 | 0025 | 0025_block_inactive_items.sql | an inactive item cannot be put to new use | run | run |
 | 0026 | 0026_garbled_messages.sql | strange characters removed from two approval messages | run | run |
+| 0036 | 0036_service_receipt_services_only.sql | Service Receipt lines take service items only; a PO line cannot be received beyond its ordered quantity by GRN and Service Receipt together | run | run |
+| 0035 | 0035_no_automatic_service_receipt.sql | a service line on a GRN no longer creates an automatic Service Receipt; the GRN is the one receipt | run | run |
 | 0034 | 0034_data_correction_india_bom_units.sql | data correction, India: unused items take the unit all their lines use; BOM lines with nothing raised take the item unit | run | never |
 | 0033 | 0033_stock_lines_goods_only.sql | stock adjustment and manual stock receipt lines refuse items that are not kept in stock | run | run |
 | 0032 | 0032_item_type_rules.sql | Stockable follows the item type; purchase / sales unit must be the base unit or have a conversion | run | run |
@@ -48,7 +50,7 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0027 | 0027_data_correction_india_goods_items.sql | data correction, India: 35 goods items leave the service type | run | never |
 | 0028 | 0028_data_correction_india_po_price.sql | data correction, India: 7 receipt lines to the revised order price (approved by accounts 03 Dec) | run | never |
 
-From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033 included), then India 0018, 0027, 0028, 0034 and UAE 0031. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
+From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033, 0035, 0036 included), then India 0018, 0027, 0028, 0034 and UAE 0031. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
 India's ledger will have a gap at 0014 (0023 is not used; 0018, 0027, 0028 until they are run), UAE's at 0013, 0018, 0022 and 0023: read the rows, not only the highest number.
 
 ## Deployments
