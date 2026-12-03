@@ -7,13 +7,20 @@
 | Database | SYNERPINDIA | SYNERPUAE |
 | Last patch before | 0002 (on the 01 Dec backup) | 0002 (on the 01 Dec backup) |
 | 1. company data file | `1_INDIA_data.sql`: 0013, 0022 | `1_UAE_data.sql`: 0014 |
-| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030 | the same |
+| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032 | the same |
 | 3. company file | `3_INDIA_service_stock.sql`: 0018 | none |
 | API build | not built yet | not built yet |
 | Web build | not built yet | not built yet |
 
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
+
+### 0032 Item type rules (both)
+- **Fault:** Stockable was only a default from the item type. On the item screen and in the item import it could be ticked or unticked by hand, so goods were saved as not stockable (India 645, UAE 309 items on the 01 Dec copies) and services as stockable. An item's purchase and sales unit could be any unit, also one with no conversion to the base unit.
+- **Fix:** Stockable is set from the item type on every save (screen and import). The database refuses any other write that leaves Stockable different from the type; an item of a non-stock type that still holds stock keeps Stockable until its stock is cleared. A purchase or sales unit that is new or changed must be the base unit or have a conversion; a conversion cannot be removed while it is the item's purchase or sales unit.
+- **Users notice:** Stockable is shown read only ("from item type"). New item: purchase and sales unit follow the base unit; another unit is chosen on the item page after its conversion is added. Item import: a Stockable cell that contradicts the type, a purchase or sales unit other than the base unit, or a blank category is refused with the reason.
+- **Data:** none changed. Existing purchase / sales units without a conversion (India 18 / 19 items) stay; they are not used by any document and are checked only when changed.
+- **Tested:** SYNERP 03 Dec: 8 database cases (rolled back), item import through the API (5 refusals, 1 import), item screen (new and edit), conversion removal refused; the test item was deleted.
 
 ### 0031 Data correction, UAE: supplier country, rates, unit answers
 - Supplier `AH-2117` (Al Hilal) set to the United Arab Emirates (address only said "S").
@@ -180,4 +187,5 @@
 - Service Receipt status change: the refusal reason is shown instead of "Error changing status." (0017).
 - GRN screens: invoice date; Supplier list: approval filter; Job page: approval strip.
 - Issue note and stock screens for the FIFO patches above.
+- Item screen and import (0032): Stockable read only from the item type; purchase / sales unit limited to the base unit and converted units; import refuses a contradicting Stockable, another purchase / sales unit on a new item, or a blank category.
 - Unit on a line (PR, PO, Issue, Issue Request, Stock Adjustment, Job Materials): only the item's own unit and units that have a conversion are offered; the item's unit is filled in. Users with the item Edit right can add a missing unit on the spot ("1 SET = ? EA"). Screen test passed 03 Dec on SYNERP (Job Materials compiled, not clicked).

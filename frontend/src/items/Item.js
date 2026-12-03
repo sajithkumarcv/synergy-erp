@@ -40,9 +40,11 @@ const ItemForm = ({ categories, itemTypes, uoms, budgetCategories = [], onClose,
     const { name, value, type, checked } = e.target;
     setForm(p => {
       const next = { ...p, [name]: type === 'checkbox' ? checked : value };
-      // Stockable starts from the item type (the user can still change it)
+      // Stockable follows the item type (the server sets it the same way)
       if (name === 'itemTypeId')
         next.isStockable = !!itemTypes.find(t => String(t.itemTypeId) === String(value))?.isStockable;
+      // a new item has no conversions yet: purchase and sales unit follow the base unit
+      if (name === 'baseUomId') { next.purchaseUomId = value; next.salesUomId = value; }
       return next;
     });
   };
@@ -173,16 +175,18 @@ const ItemForm = ({ categories, itemTypes, uoms, budgetCategories = [], onClose,
             </div>
             <div className="if-field">
               <label>Purchase UOM</label>
-              <select name="purchaseUomId" className="if-input" value={form.purchaseUomId} onChange={handle}>
-                <option value="">-- Select --</option>
-                {uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}
+              <select name="purchaseUomId" className="if-input" value={form.purchaseUomId} onChange={handle} disabled
+                title="Same as the base unit. To buy in another unit, add a conversion on the item page after saving, then change it there.">
+                <option value="">-- Base UOM --</option>
+                {uoms.filter(u => String(u.uomId) === String(form.baseUomId)).map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}
               </select>
             </div>
             <div className="if-field">
               <label>Sales UOM</label>
-              <select name="salesUomId" className="if-input" value={form.salesUomId} onChange={handle}>
-                <option value="">-- Select --</option>
-                {uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}
+              <select name="salesUomId" className="if-input" value={form.salesUomId} onChange={handle} disabled
+                title="Same as the base unit. To sell in another unit, add a conversion on the item page after saving, then change it there.">
+                <option value="">-- Base UOM --</option>
+                {uoms.filter(u => String(u.uomId) === String(form.baseUomId)).map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}
               </select>
             </div>
           </div>
@@ -201,7 +205,7 @@ const ItemForm = ({ categories, itemTypes, uoms, budgetCategories = [], onClose,
 
           <Sec label="Flags" />
           <div className="if-check-row">
-            <label className="if-check"><input type="checkbox" name="isStockable"   checked={!!form.isStockable}   onChange={handle} /><span>Stockable</span></label>
+            <label className="if-check" title="Follows the item type"><input type="checkbox" name="isStockable" checked={!!form.isStockable} disabled readOnly /><span>Stockable (from item type)</span></label>
             <label className="if-check"><input type="checkbox" name="isSaleable"    checked={!!form.isSaleable}    onChange={handle} /><span>Saleable</span></label>
             <label className="if-check"><input type="checkbox" name="isPurchasable" checked={!!form.isPurchasable} onChange={handle} /><span>Purchasable</span></label>
             <label className="if-check"><input type="checkbox" name="isActive"      checked={!!form.isActive}      onChange={handle} /><span>Active</span></label>

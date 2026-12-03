@@ -119,7 +119,7 @@ const COL_MAP = {
 };
 
 // Budget Header is mandatory for every imported (new) item. Enforced here and again by the API; not a database constraint.
-const REQUIRED = ['itemName', 'itemTypeName', 'baseUom', 'budgetHeader'];
+const REQUIRED = ['itemName', 'itemTypeName', 'baseUom', 'budgetHeader', 'categoryName'];
 const DISPLAY_COLS = [
     { key: 'itemCode',      label: 'Item Code' },
     { key: 'itemName',      label: 'Item Name' },

@@ -452,6 +452,18 @@ const ItemEditSlideOver = ({ item, categories, itemTypes, uoms, budgetCategories
   const [alertMsg, setAlertMsg] = useState(null);
   const handle = (e) => { const { name, value, type, checked } = e.target; setForm(p => ({ ...p, [name]: type === 'checkbox' ? checked : value })); };
 
+  // Purchase / sales unit: the base unit or a unit with a conversion to it (the database refuses others).
+  const [convs, setConvs] = useState([]);
+  useEffect(() => {
+    fetch(`${variables.API_URL}item/${item.itemId}/uom-conversions`, { headers: authHeaders() })
+      .then(r => r.ok ? r.json() : []).then(d => setConvs(Array.isArray(d) ? d : [])).catch(() => {});
+  }, [item.itemId]);
+  const unitOptions = (current) => uoms.filter(u =>
+    String(u.uomId) === String(form.baseUomId) || String(u.uomId) === String(current) ||
+    convs.some(c => c.isActive !== false && String(c.fromUomId) === String(u.uomId) && String(c.toUomId) === String(form.baseUomId)));
+  // Stockable follows the item type (set by the server on save)
+  const typeStock = !!itemTypes.find(t => String(t.itemTypeId) === String(form.itemTypeId))?.isStockable;
+
   const parentCats = categories.filter(c => !c.parentCategoryId);
 
   // Derive the parent category from the item's assigned category on init
@@ -519,8 +531,8 @@ const ItemEditSlideOver = ({ item, categories, itemTypes, uoms, budgetCategories
           <Sec label="Units of Measure" />
           <div className="jf-row">
             <div className="jf-field"><label>Base UOM</label><select name="baseUomId" className="jf-input" value={form.baseUomId} onChange={handle}><option value="">-- Select --</option>{uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}</select></div>
-            <div className="jf-field"><label>Purchase UOM</label><select name="purchaseUomId" className="jf-input" value={form.purchaseUomId} onChange={handle}><option value="">-- Select --</option>{uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}</select></div>
-            <div className="jf-field"><label>Sales UOM</label><select name="salesUomId" className="jf-input" value={form.salesUomId} onChange={handle}><option value="">-- Select --</option>{uoms.map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}</select></div>
+            <div className="jf-field"><label>Purchase UOM</label><select name="purchaseUomId" className="jf-input" value={form.purchaseUomId} onChange={handle} title="The base unit, or a unit with a conversion (add it under UOM Conversions)"><option value="">-- Select --</option>{unitOptions(item.purchaseUomId).map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}</select></div>
+            <div className="jf-field"><label>Sales UOM</label><select name="salesUomId" className="jf-input" value={form.salesUomId} onChange={handle} title="The base unit, or a unit with a conversion (add it under UOM Conversions)"><option value="">-- Select --</option>{unitOptions(item.salesUomId).map(u => <option key={u.uomId} value={u.uomId}>{u.uomCode} – {u.uomName}</option>)}</select></div>
           </div>
           <Sec label="Identifiers" />
           <div className="jf-row">
@@ -529,7 +541,7 @@ const ItemEditSlideOver = ({ item, categories, itemTypes, uoms, budgetCategories
           </div>
           <Sec label="Flags" />
           <div className="jf-check-row">
-            <label className="tab-check"><input type="checkbox" name="isStockable"   checked={!!form.isStockable}   onChange={handle} /><span>Stockable</span></label>
+            <label className="tab-check" title="Follows the item type"><input type="checkbox" name="isStockable" checked={typeStock || (!!item.isStockable && String(form.itemTypeId) === String(item.itemTypeId))} disabled readOnly /><span>Stockable (from item type)</span></label>
             <label className="tab-check"><input type="checkbox" name="isSaleable"    checked={!!form.isSaleable}    onChange={handle} /><span>Saleable</span></label>
             <label className="tab-check"><input type="checkbox" name="isPurchasable" checked={!!form.isPurchasable} onChange={handle} /><span>Purchasable</span></label>
             <label className="tab-check"><input type="checkbox" name="isActive"      checked={!!form.isActive}      onChange={handle} /><span>Active</span></label>

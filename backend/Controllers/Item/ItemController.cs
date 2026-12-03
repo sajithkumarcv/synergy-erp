@@ -256,6 +256,7 @@ namespace ERPWEB.Controllers.Item
                     if (string.IsNullOrWhiteSpace(row.ItemTypeName)) errors.Add("ItemTypeName is required");
                     if (string.IsNullOrWhiteSpace(row.BaseUom))    errors.Add("BaseUom is required");
                     if (string.IsNullOrWhiteSpace(row.BudgetHeader)) errors.Add("BudgetHeader is required");
+                    if (string.IsNullOrWhiteSpace(row.CategoryName)) errors.Add("CategoryName is required");
 
                     // ── Resolve lookups ───────────────────────────
                     int? categoryId  = null;
@@ -278,6 +279,18 @@ namespace ERPWEB.Controllers.Item
                         purchaseUomId = Resolve(row.PurchaseUom,  "PurchaseUom", uomIds, uomByCode,  uomByName,  errors);
                     if (!string.IsNullOrWhiteSpace(row.SalesUom))
                         salesUomId    = Resolve(row.SalesUom,     "SalesUom",    uomIds, uomByCode,  uomByName,  errors);
+
+                    // Stockable follows the item type: a filled Stockable cell that says otherwise is refused (2026-12-03a)
+                    var typeRow = itemTypes.FirstOrDefault(t => t.ItemTypeId == itemTypeId);
+                    if (typeRow != null && !string.IsNullOrWhiteSpace(row.IsStockable)
+                        && ParseBool(row.IsStockable, typeRow.IsStockable ?? false) != (typeRow.IsStockable ?? false))
+                        errors.Add($"Stockable '{row.IsStockable.Trim()}' does not match item type {typeRow.TypeName}: " +
+                                   ((typeRow.IsStockable ?? false) ? "it is always Yes" : "it is always No") + ". Leave the cell blank.");
+                    // A new item has no unit conversions yet: purchase and sales unit must be the base unit
+                    if (baseUomId != null && purchaseUomId != null && purchaseUomId != baseUomId)
+                        errors.Add($"PurchaseUom '{row.PurchaseUom!.Trim()}' must be the base unit '{row.BaseUom!.Trim()}' (or blank). Add a conversion on the item page after the import, then change it there.");
+                    if (baseUomId != null && salesUomId != null && salesUomId != baseUomId)
+                        errors.Add($"SalesUom '{row.SalesUom!.Trim()}' must be the base unit '{row.BaseUom!.Trim()}' (or blank). Add a conversion on the item page after the import, then change it there.");
 
                     if (errors.Count > 0)
                     {
