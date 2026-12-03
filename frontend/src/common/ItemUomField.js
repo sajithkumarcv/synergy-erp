@@ -6,10 +6,11 @@ import { usePermission } from '../PermissionContext';
 
 /**
  * Unit picker for a line that has an item.
- *  - lists only the item's own unit + units that already have a conversion to it
+ *  - every unit can be chosen, but a unit with no conversion to the item's own unit is BLOCKED:
+ *    the picker says "the item unit is ROLL, there is no conversion from MTR" and asks for the conversion first
+ *  - a user with the item EDIT right enters the conversion on the spot (either direction), then the unit is used
  *  - sets the item's own unit when the item changes (setDefault)
- *  - lets a user with the item EDIT right add a conversion on the spot
- * Props: itemId, uomId, uomName, onChange({ uomId (string), uomName }), className, name, setDefault
+ * Props: itemId, uomId, onChange({ uomId (string), uomName }), className, setDefault
  */
 const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', setDefault = true }) => {
     const currentUser = useCurrentUser();
@@ -18,12 +19,12 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
     const { canDo } = usePermission();
     const canAddConv = canDo('/items', 'EDIT');
 
-    const [options, setOptions] = useState(null);   // null = no item chosen
+    const [allowed, setAllowed] = useState(null);   // units that may be used: [{ id, name }] ; null = no item
     const [base,    setBase]    = useState(null);   // { id, name }
-    const [box,     setBox]     = useState(null);   // { fromId, factor, busy, err }
+    const [box,     setBox]     = useState(null);   // { fromId, perFrom, perBase, busy, err }
 
     const load = useCallback(async (id, keepUomId) => {
-        if (!id) { setOptions(null); setBase(null); return null; }
+        if (!id) { setAllowed(null); setBase(null); return null; }
         try {
             const [defRes, convRes] = await Promise.all([
                 fetch(`${variables.API_URL}bom/item-defaults/${id}`, { headers: authHeaders() }),
@@ -37,16 +38,16 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
             (Array.isArray(conv) ? conv : [])
                 .filter(c => c.toUomId === baseId && c.isActive !== false)
                 .forEach(c => { if (!opts.some(o => o.id === c.fromUomId)) opts.push({ id: c.fromUomId, name: c.fromUomCode }); });
-            // a saved line keeps showing its own unit
+            // a saved line keeps its own unit
             if (keepUomId && !opts.some(o => String(o.id) === String(keepUomId))) {
                 const u = uoms.find(x => String(x.id) === String(keepUomId));
                 if (u) opts.push({ id: u.id, name: u.name });
             }
-            setOptions(opts);
+            setAllowed(opts);
             const b = baseId ? { id: baseId, name: def.baseUomCode } : null;
             setBase(b);
             return b;
-        } catch { setOptions(null); return null; }
+        } catch { setAllowed(null); return null; }
     }, [uoms]);
 
     // when the item changes: load its units; a new line (no unit yet) gets the item's own unit
@@ -57,55 +58,86 @@ const ItemUomField = ({ itemId, uomId, onChange, className = 'prd-lf-input', set
         });
     }, [itemId]);  // eslint-disable-line react-hooks/exhaustive-deps
 
+    // stored name (as before) and shown code (the same everywhere, e.g. MTR)
+    const unitName = id => uoms.find(u => String(u.id) === String(id))?.name || allowed?.find(o => String(o.id) === String(id))?.name || '';
+    const unitCode = id => uoms.find(u => String(u.id) === String(id))?.code || allowed?.find(o => String(o.id) === String(id))?.name || '';
+
+    const pick = (id) => {
+        if (!id) { onChange({ uomId: '', uomName: '' }); return; }
+        if (!allowed || allowed.some(o => String(o.id) === String(id))) {
+            setBox(null);
+            onChange({ uomId: String(id), uomName: unitName(id) });
+            return;
+        }
+        // BLOCKED: no conversion from this unit to the item's own unit
+        setBox({ fromId: String(id), perFrom: '', perBase: '', busy: false, err: '' });
+    };
+
     const saveConversion = async () => {
-        const factor = Number(box?.factor);
-        if (!box?.fromId) { setBox(b => ({ ...b, err: 'Choose the unit.' })); return; }
-        if (!(factor > 0)) { setBox(b => ({ ...b, err: `Enter how many ${base?.name || ''} are in 1 unit (above zero).` })); return; }
-        setBox(b => ({ ...b, busy: true, err: '' }));
+        const a = Number(box.perFrom);   // 1 <from> = a <base>
+        const b = Number(box.perBase);   // 1 <base> = b <from>
+        const factor = a > 0 ? a : (b > 0 ? 1 / b : 0);
+        if (!(factor > 0)) { setBox(x => ({ ...x, err: 'Enter one of the two numbers (above zero).' })); return; }
+        setBox(x => ({ ...x, busy: true, err: '' }));
         try {
             const res = await fetch(`${variables.API_URL}item/${itemId}/uom-conversions`, {
                 method: 'POST', headers: authHeaders(),
-                body: JSON.stringify({ conversionId: 0, fromUomId: Number(box.fromId), toUomId: base.id, conversionFactor: factor, isActive: true, createdBy: currentUser }),
+                body: JSON.stringify({ conversionId: 0, fromUomId: Number(box.fromId), toUomId: base.id,
+                                       conversionFactor: Number(factor.toFixed(6)), isActive: true, createdBy: currentUser }),
             });
             const d = await res.json().catch(() => ({}));
-            if (!res.ok) { setBox(b => ({ ...b, busy: false, err: d.message || 'Not saved.' })); return; }
-            const u = uoms.find(x => String(x.id) === String(box.fromId));
+            if (!res.ok) { setBox(x => ({ ...x, busy: false, err: d.message || 'Not saved.' })); return; }
+            const name = unitName(box.fromId);
             await load(itemId, box.fromId);
-            onChange({ uomId: String(box.fromId), uomName: u?.name || '' });
+            onChange({ uomId: String(box.fromId), uomName: name });
             setBox(null);
-        } catch { setBox(b => ({ ...b, busy: false, err: 'Network error.' })); }
+        } catch { setBox(x => ({ ...x, busy: false, err: 'Network error.' })); }
     };
 
-    const list = options || uoms;
+    const fromName = box ? unitCode(box.fromId) : '';
+    const noConv = u => allowed && !allowed.some(o => String(o.id) === String(u.id));
     return (
         <>
-            <select className={className} name="uomId" value={uomId || ''}
-                onChange={e => { const u = list.find(x => String(x.id) === e.target.value); onChange({ uomId: e.target.value, uomName: u?.name || '' }); }}>
+            <select className={className} name="uomId" value={uomId || ''} onChange={e => pick(e.target.value)}>
                 <option value="">— UOM —</option>
-                {list.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                {(allowed || []).map(u => <option key={'a' + u.id} value={u.id}>{unitCode(u.id)}</option>)}
+                {allowed && <option disabled>── needs a conversion ──</option>}
+                {uoms.filter(u => !allowed || noConv(u)).map(u => <option key={u.id} value={u.id}>{u.code ? `${u.code} – ${u.name}` : u.name}</option>)}
             </select>
-            {base && uomId && String(uomId) !== String(base.id) && (
-                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>→ stocks as {base.name}</div>
-            )}
-            {options && base && canAddConv && !box && (
-                <button type="button" style={{ marginTop: 4, fontSize: 11, cursor: 'pointer' }}
-                    onClick={() => setBox({ fromId: '', factor: '', busy: false, err: '' })}>+ Another unit for this item</button>
+            {base && (
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                    Item unit: <strong>{base.name}</strong>
+                    {uomId && String(uomId) !== String(base.id) && <> · stocks as {base.name}</>}
+                </div>
             )}
             {box && base && (
-                <div style={{ marginTop: 6, padding: 8, border: '1px solid #cbd5e1', borderRadius: 6, background: '#f8fafc', fontSize: 12 }}>
-                    <div style={{ marginBottom: 4 }}>How does this unit relate to <strong>{base.name}</strong>?</div>
-                    <select className={className} value={box.fromId} onChange={e => setBox(b => ({ ...b, fromId: e.target.value }))}>
-                        <option value="">— Unit —</option>
-                        {uoms.filter(u => !options.some(o => String(o.id) === String(u.id))).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                    </select>
-                    <div style={{ margin: '4px 0' }}>
-                        1 {uoms.find(u => String(u.id) === String(box.fromId))?.name || 'unit'} =
-                        <input className={className} type="number" min="0" step="any" style={{ width: 90, margin: '0 4px', display: 'inline-block' }}
-                            value={box.factor} onChange={e => setBox(b => ({ ...b, factor: e.target.value }))} /> {base.name}
+                <div style={{ marginTop: 6, padding: 8, border: '1px solid #fca5a5', borderRadius: 6, background: '#fef2f2', fontSize: 12, maxWidth: 320 }}>
+                    <div style={{ color: '#b91c1c', fontWeight: 600, marginBottom: 4 }}>
+                        The item unit is {base.name}. There is no conversion from {fromName}, so {fromName} cannot be used yet.
                     </div>
-                    {box.err && <div style={{ color: '#dc2626', marginBottom: 4 }}>{box.err}</div>}
-                    <button type="button" disabled={box.busy} onClick={saveConversion} style={{ marginRight: 6, cursor: 'pointer' }}>{box.busy ? 'Saving…' : 'Save unit'}</button>
-                    <button type="button" disabled={box.busy} onClick={() => setBox(null)} style={{ cursor: 'pointer' }}>Cancel</button>
+                    {canAddConv ? (
+                        <>
+                            <div style={{ marginBottom: 4 }}>Enter the conversion (one of the two), then {fromName} can be used:</div>
+                            <div style={{ margin: '3px 0' }}>
+                                1 {base.name} =
+                                <input className={className} type="number" min="0" step="any" style={{ width: 80, margin: '0 4px', display: 'inline-block' }}
+                                    value={box.perBase} onChange={e => setBox(x => ({ ...x, perBase: e.target.value, perFrom: '' }))} /> {fromName}
+                            </div>
+                            <div style={{ margin: '3px 0' }}>
+                                or 1 {fromName} =
+                                <input className={className} type="number" min="0" step="any" style={{ width: 80, margin: '0 4px', display: 'inline-block' }}
+                                    value={box.perFrom} onChange={e => setBox(x => ({ ...x, perFrom: e.target.value, perBase: '' }))} /> {base.name}
+                            </div>
+                            {box.err && <div style={{ color: '#dc2626', margin: '4px 0' }}>{box.err}</div>}
+                            <button type="button" disabled={box.busy} onClick={saveConversion} style={{ marginRight: 6, cursor: 'pointer' }}>{box.busy ? 'Saving…' : 'Save conversion and use ' + fromName}</button>
+                            <button type="button" disabled={box.busy} onClick={() => setBox(null)} style={{ cursor: 'pointer' }}>Keep {base.name}</button>
+                        </>
+                    ) : (
+                        <>
+                            <div>Use {base.name}, or ask a user who can edit items to add the conversion on the item page.</div>
+                            <button type="button" onClick={() => setBox(null)} style={{ marginTop: 4, cursor: 'pointer' }}>OK</button>
+                        </>
+                    )}
                 </div>
             )}
         </>

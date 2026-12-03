@@ -15,6 +15,12 @@
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
 
+### 0034 Data correction, India: units of unused items and unraised BOM lines (file 7)
+- 12 items that never had stock and whose every line uses one other unit take that unit (7 copper wires NOS -> MTR, hose pipes 50016 / 50017 -> MTR, patch cord 1221 -> NOS, tarpaulin PKM1 -> NOS, bolt 139554 -> EA).
+- BOM lines with nothing raised from them (no live PR line, no issue request, no PO quantity) in a unit without conversion take the item unit; the quantity number stays (on the 01 Dec copy: 1 line, DIN rail 11800139 on EC26-300020, 5 MTR -> 5 NOS).
+- Open lines in a unit without conversion fall from 65 to 40 (they wait for the unit answers).
+- **Tested:** rehearsal on a copy of the India restore: all India files recorded; second run changed nothing.
+
 ### 0033 Stock lines take goods only (both)
 - **Fault:** a stock adjustment line (screen and Excel import) and a manual stock receipt line accepted a service, labour, subcontract or hire item; only posting refused it.
 - **Fix:** the line is refused when it is added or its item changes, using the item type (TBL_ITEM_TYPE.IsStockable). An old service item that still holds stock can still be adjusted out to clear it.
@@ -45,7 +51,7 @@
 - **Fix:** header and lines are saved in one transaction in `sp_SaveSubcontractOrder`, `sp_SaveMaterialOut`, `sp_CopyBom`, `sp_GenerateBomFromBudget`.
 - **Tested:** subcontract order and BOM copy refused with nothing left behind; material out and BOM from budget use the same change, not exercised.
 
-### 0028 Data correction, India: receipt prices (accounts approval)
+### 0028 Data correction, India: receipt prices (approved by accounts 03 Dec)
 - **Fault:** five purchase orders were revised on 21 Sep after receipt; 7 receipt lines and the stock kept the old price.
 - **Fix:** the system's revaluation moves stock value and, where already issued, job cost to the revised price: INR +26,098.98 in total. Receipt documents are not edited, so a comparison of receipt price with order price still lists them.
 - **Tested:** script run on SYNERP with a trial line (revalued once; second run changed nothing), rolled back. Not run on the India copy.
@@ -103,7 +109,7 @@
 - **Check:** on a job with a purchase request, change the currency in the Overview finance edit - refused with a message.
 - **Undo:** drop `TR_Job_UsedLock`, `TR_JobType_SettingLock`, `TR_Currency_BaseLock` and `fn_JobUse`.
 
-### 0018 Data correction, India: service stock (after 0017)
+### 0018 Data correction, India: service stock (after 0017; approved by accounts 03 Dec)
 - Stock of 38 service and subcontract items taken out: INR 18,092,748 (ledger rows of type SVC-CORR; history stays).
 - A Service Receipt is created for each GRN that received them (142 GRNs); PO quantities are not changed.
 - **Accounts:** about INR 209,997 of this is on an in-house job and will then be in no job's cost.
@@ -195,4 +201,5 @@
 - Issue note and stock screens for the FIFO patches above.
 - Import templates (item, BOM, budget, opening stock): a "How to fill" sheet and, for items, the live item types with Kept in stock Yes / No; IsStockable left blank (follows the type); purchase / sales unit = base unit.
 - Item screen and import (0032): Stockable read only from the item type; purchase / sales unit limited to the base unit and converted units; import refuses a contradicting Stockable, another purchase / sales unit on a new item, or a blank category.
+- Unit picker (BOM, PR, PO, Issue, Issue Request, Stock Adjustment): shows "Item unit: ROLL"; a unit with no conversion is BLOCKED with the reason ("The item unit is ROLL. There is no conversion from MTR, so MTR cannot be used yet"); a user with item Edit right enters the conversion in either direction (1 ROLL = __ MTR or 1 MTR = __ ROLL) and the unit can then be used. Screen test passed 03 Dec on the BOM line.
 - Unit on a line (PR, PO, Issue, Issue Request, Stock Adjustment, Job Materials): only the item's own unit and units that have a conversion are offered; the item's unit is filled in. Users with the item Edit right can add a missing unit on the spot ("1 SET = ? EA"). Screen test passed 03 Dec on SYNERP (Job Materials compiled, not clicked).

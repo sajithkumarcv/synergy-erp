@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { variables, authHeaders } from '../Variable';
+import ItemUomField from '../common/ItemUomField';
 import { useCurrentUser, useCurrentUserId } from '../AuthContext';
 import { useLookup } from '../LookupContext';
 import { usePermission } from '../PermissionContext';
@@ -275,41 +276,9 @@ const LineForm = ({ line, sections, bomDetailStatuses, onSave, onCancel, saving,
     const [err,          setErr]          = useState({});
     const [dupItem,      setDupItem]      = useState(null);  // existing line if duplicate, null otherwise
     const [priceLoading, setPriceLoading] = useState(false);
-    // Selectable UOMs for the chosen item = base UOM + any UOM that converts to it.
-    // Authoring the BOM line in a larger UOM (e.g. BOX) lets the chain (PR→PO→GRN)
-    // stay in that UOM and convert to base at GRN stock posting.
-    const [uomOptions, setUomOptions] = useState([]);
-    const [baseUom,    setBaseUom]    = useState(null);   // { id, code }
-
+    // Unit list and the conversion block come from the shared ItemUomField.
     // Clear duplicate flag if the item field is cleared
     useEffect(() => { if (!form.itemId) setDupItem(null); }, [form.itemId]);
-
-    // Build the UOM option list whenever the selected item changes
-    useEffect(() => {
-        if (!form.itemId) { setUomOptions([]); setBaseUom(null); return; }
-        let cancelled = false;
-        (async () => {
-            try {
-                const [defRes, convRes] = await Promise.all([
-                    fetch(`${variables.API_URL}bom/item-defaults/${form.itemId}`, { headers: authHeaders() }),
-                    fetch(`${variables.API_URL}item/${form.itemId}/uom-conversions`, { headers: authHeaders() }),
-                ]);
-                const def  = defRes.ok  ? await defRes.json()  : {};
-                const conv = convRes.ok ? await convRes.json() : [];
-                const baseId   = def.baseUomId;
-                const baseCode = def.baseUomCode;
-                const opts = [];
-                if (baseId) opts.push({ id: baseId, code: baseCode });
-                (Array.isArray(conv) ? conv : [])
-                    .filter(c => c.toUomId === baseId && c.isActive !== false)
-                    .forEach(c => { if (!opts.some(o => o.id === c.fromUomId)) opts.push({ id: c.fromUomId, code: c.fromUomCode }); });
-                // keep the line's current UOM visible even if it predates a conversion change
-                if (form.uomId && !opts.some(o => o.id === form.uomId)) opts.push({ id: form.uomId, code: form.uomCode });
-                if (!cancelled) { setUomOptions(opts); setBaseUom(baseId ? { id: baseId, code: baseCode } : null); }
-            } catch { /* leave as-is */ }
-        })();
-        return () => { cancelled = true; };
-    }, [form.itemId]);  // eslint-disable-line react-hooks/exhaustive-deps
 
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -429,25 +398,8 @@ const LineForm = ({ line, sections, bomDetailStatuses, onSave, onCancel, saving,
                     {/* UOM — base + any UOM that converts to base (e.g. BOX) */}
                     <div>
                         <div style={{ fontSize: 11, color: '#64748b', marginBottom: 3 }}>UOM *</div>
-                        {uomOptions.length > 1 ? (
-                            <select className="invd-select" value={form.uomId}
-                                onChange={e => {
-                                    const id = Number(e.target.value);
-                                    const opt = uomOptions.find(o => o.id === id);
-                                    setForm(f => ({ ...f, uomId: id, uomCode: opt?.code || f.uomCode }));
-                                }}
-                                style={{ fontSize: 12, width: 90, borderColor: err.uom ? '#dc2626' : '' }}>
-                                {uomOptions.map(o => <option key={o.id} value={o.id}>{o.code}</option>)}
-                            </select>
-                        ) : (
-                            <input className="invd-input" value={form.uomCode} readOnly
-                                style={{ fontSize: 12, width: 70, background: '#f8fafc' }} />
-                        )}
-                        {baseUom && form.uomId && form.uomId !== baseUom.id && (
-                            <div style={{ fontSize: 10, color: '#0369a1', marginTop: 2, whiteSpace: 'nowrap' }}>
-                                → stocks as {baseUom.code}
-                            </div>
-                        )}
+                        <ItemUomField itemId={form.itemId} uomId={form.uomId ? String(form.uomId) : ''} className="invd-select" setDefault={false}
+                            onChange={v => setForm(f => ({ ...f, uomId: Number(v.uomId) || 0, uomCode: v.uomName || f.uomCode }))} />
                     </div>
                     {/* Req Qty */}
                     <div>
