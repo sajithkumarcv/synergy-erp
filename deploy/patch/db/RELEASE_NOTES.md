@@ -1,5 +1,12 @@
 # Synergy release notes (newest first)
 
+## Patch 0038, UAE only: new roles (separate from the 2026-12-01 delivery)
+- **Request (UAE):** roles Quality Engineer, Quality Manager, Admin Assistant, HR Coordinator, Admin Coordinator.
+- **Done:** four new roles, each with the same menus, actions and dashboard as the role it copies: Quality Engineer = Engineer (ENG-L1), Quality Manager = Project Manager (PROJ_MNGR_L1), Admin Assistant and HR Coordinator = Admin Coordinator (ADMIN_CORD). Admin Coordinator already existed and is not touched.
+- **Users notice:** the roles appear under Admin > Roles and can be given to users. They are not approvers until they are added to an approval policy. The budget password of a role is not copied.
+- **File:** `0038_uae_new_roles.sql`, run in SSMS on SYNERPUAE only. Refuses any other database. Safe to re-run.
+- **Tested:** SYNERP (rolled back): four roles created with the same menu, action and dashboard counts as their source roles; an existing role is left alone. Not run on the UAE restore.
+
 ## Delivery of 2026-12-01 (India and UAE) - prepared, not delivered
 
 | | India | UAE |
@@ -7,13 +14,20 @@
 | Database | SYNERPINDIA | SYNERPUAE |
 | Last patch before | 0002 (on the 01 Dec backup) | 0002 (on the 01 Dec backup) |
 | 1. company data file | `1_INDIA_data.sql`: 0013, 0022 | `1_UAE_data.sql`: 0014 |
-| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032, 0033, 0035, 0036 | the same |
+| 2. general file `2_GENERAL_both.sql` | 0003-0012, 0015-0017, 0019-0021, 0024-0026, 0029, 0030, 0032, 0033, 0035, 0036, 0037 | the same |
 | 3. company file | `3_INDIA_service_stock.sql`: 0018 | none |
 | API build | not built yet | not built yet |
 | Web build | not built yet | not built yet |
 
 **Before running:** back up the database. The backup is the complete way to undo a patch.
 **After running:** read `proj.TBL_DB_PATCH`, then run the read-only health check (`health_check.sql`).
+
+### 0037 Change a job's customer while the job has no transactions (both)
+- **Fault:** the Edit Job panel had no Customer field, so a job saved with the wrong customer could not be corrected.
+- **Fix:** the Edit Job panel shows the Customer (search and pick, as on New Job). While the job has no transactions the customer can be changed. Once the job has purchase orders, purchase requests, invoices, a budget, expenses, BOM lines, goods or service receipts, stock transactions, deliveries or manhours, the field is locked and the database refuses the change too. Order value and advance alone do not lock it. Port of base WebERP patch 0060.
+- **Users notice:** "The job already has purchase orders, so the customer cannot change." Database: "The customer of job ... cannot be changed: the job already has purchase orders."
+- **Needs:** API and web build of this change; patch 0019.
+- **Tested:** SYNERP 04 Dec, rolled back: unused job change allowed (also with order value and advance), used job same customer allowed, used job other customer refused, lock check right for both. API: save of a used job with another customer -> 400 with the message. Screen (Sajith): a typed but not picked customer is refused; OT26-900001 changed to GMMCO and back; EC26-300004 shows the locked field and saves unchanged. Both jobs are on their original customer.
 
 ### 0036 Service Receipt for services only; no double receipt (both)
 - **Fault 1:** the database did not check the item type on a Service Receipt line, so a goods item could be put there (no stock would ever be added).
@@ -215,3 +229,14 @@
 - Item screen and import (0032): Stockable read only from the item type; purchase / sales unit limited to the base unit and converted units; import refuses a contradicting Stockable, another purchase / sales unit on a new item, or a blank category.
 - Unit picker (BOM, PR, PO, Issue, Issue Request, Stock Adjustment): shows "Item unit: ROLL"; a unit with no conversion is BLOCKED with the reason ("The item unit is ROLL. There is no conversion from MTR, so MTR cannot be used yet"); a user with item Edit right enters the conversion in either direction (1 ROLL = __ MTR or 1 MTR = __ ROLL) and the unit can then be used. Screen test passed 03 Dec on the BOM line.
 - Unit on a line (PR, PO, Issue, Issue Request, Stock Adjustment, Job Materials): only the item's own unit and units that have a conversion are offered; the item's unit is filled in. Users with the item Edit right can add a missing unit on the spot ("1 SET = ? EA"). Screen test passed 03 Dec on SYNERP (Job Materials compiled, not clicked).
+
+## Patch 0039, UAE only: metres in a roll (separate from the 2026-12-01 delivery)
+
+- 1 roll = 100 m for the 13 heat-shrink sleeve and ferrule tube items (151096 to 151108), so the metre lines of PR-26-0015 can go to a purchase order.
+
+## Patch 0040, UAE only: supplier country (separate from the 2026-12-01 delivery)
+
+- Suppliers loaded from the old system showed Afghanistan or another wrong country (the old country numbers were copied). Suppliers and their addresses now carry the right country. Suppliers added by users are not changed.
+
+## Patch 0041, India only: service items received after 01 Dec (follow-up to 0018)
+Stock of ITM-0384916, 155011 and 1275 (three services) is taken out with ledger rows SVC-CORR-20261209. Items 1276, 1277, 1278, 1279 (PVC pipe, PVC elbow, copper pipe, ODU stand) change from Service to Material and keep their stock. Service-type items still marked stockable (ITM-038507, ITM-038508, ITM-038551) are no longer marked stockable. Refuses to run on any database except SYNERPINDIA. Run the whole file once; safe to re-run.

@@ -39,6 +39,11 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0024 | 0024_unit_change_blocks.sql | a unit cannot be changed or mismatched once saved lines depend on it (needs 0016) | run | run |
 | 0025 | 0025_block_inactive_items.sql | an inactive item cannot be put to new use | run | run |
 | 0026 | 0026_garbled_messages.sql | strange characters removed from two approval messages | run | run |
+| 0040 | 0040_data_correction_uae_supplier_country.sql | data correction, UAE: supplier and address country (country part of 0014 and AH-2117 of 0031, on its own) | never | run |
+| 0041 | 0041_data_correction_india_service_items_after_0018.sql | data correction, India: stock of 3 service items taken out, 4 goods from Service to Material, service items not stockable (follow-up to 0018 for items received after 01 Dec) | never | run live India 2026-12-09 23:41 |
+| 0039 | 0039_data_correction_uae_roll_metres.sql | data correction, UAE: 1 roll = 100 m for the 13 sleeve and ferrule tube items of PR-26-0015 | never | run |
+| 0038 | 0038_uae_new_roles.sql | UAE only: new roles Quality Engineer, Quality Manager, Admin Assistant, HR Coordinator, copied from Engineer, Project Manager and Admin Coordinator (refuses any other database) | never | run |
+| 0037 | 0037_job_customer_change.sql | a job's customer can be changed on the edit panel while the job has no transactions; refused after that (needs 0019) | run | run |
 | 0036 | 0036_service_receipt_services_only.sql | Service Receipt lines take service items only; a PO line cannot be received beyond its ordered quantity by GRN and Service Receipt together | run | run |
 | 0035 | 0035_no_automatic_service_receipt.sql | a service line on a GRN no longer creates an automatic Service Receipt; the GRN is the one receipt | run | run |
 | 0034 | 0034_data_correction_india_bom_units.sql | data correction, India: unused items take the unit all their lines use; BOM lines with nothing raised take the item unit | run | never |
@@ -50,9 +55,12 @@ SYNERP's ledger holds 0000-0012, 0015-0017, 0019-0021 and 0024-0026, 0029, 0030,
 | 0027 | 0027_data_correction_india_goods_items.sql | data correction, India: 35 goods items leave the service type | run | never |
 | 0028 | 0028_data_correction_india_po_price.sql | data correction, India: 7 receipt lines to the revised order price (approved by accounts 03 Dec) | run | never |
 
-From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033, 0035, 0036 included), then India 0018, 0027, 0028, 0034 and UAE 0031. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
+From 2026-12-01 the delivery runs joined files (D:\Projects\_synergy_delivery\20261201\db): company data first (India 0013, 0022; UAE 0014), then all general patches (0015, 0024, 0025, 0026, 0029, 0030, 0032, 0033, 0035, 0036, 0037 included), then India 0018, 0027, 0028, 0034 and UAE 0031. The company data patches (0013, 0014, 0018, 0022) refuse to run on any other database, including SYNERP, so SYNERP's ledger has no row for them.
 India's ledger will have a gap at 0014 (0023 is not used; 0018, 0027, 0028 until they are run), UAE's at 0013, 0018, 0022 and 0023: read the rows, not only the highest number.
 
 ## Deployments
 | Date | Database | Level before | Level after | Build | Notes |
 |------|----------|--------------|-------------|-------|-------|
+| 2026-12-09 | SYNERPINDIA | 0-2 | 0-13, 15-22, 24-30, 32-37 (14 and 23 not used; 31 UAE only) | API + web 20261207_all (main.6bd88dcf.js) | Service stock removed INR 2,06,51,112 (approved 1,80,92,748 + 25,58,373 received since 01 Dec). Items received after 01 Dec were handled by patch 0041 (next row). |
+| 2026-12-09 | SYNERPUAE | 0-2, 38, 39, 40 | 0-12, 14-17, 19-21, 24-26, 29-33, 35-40 | API + web 20261207_all (main.6bd88dcf.js) | Health check: 0 failures. Old nested folder C:\ERP\SynergyUAE\api\api removed by the apply (backed up). |
+| 2026-12-09 | SYNERPINDIA | 0-13, 15-22, 24-30, 32-37 | 0-13, 15-22, 24-30, 32-37, 41 | SQL only (0041_data_correction_india_service_items_after_0018.sql) | 3 service items' stock out, 4 goods to Material, 3 service items not stockable. 13 attenuator items still wait for the client. |

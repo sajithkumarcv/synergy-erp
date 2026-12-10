@@ -787,6 +787,34 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
     const [saving,    setSaving]    = useState(false);
     const [saveError, setSaveError] = useState('');
 
+    // ── Customer: can change only while the job has no transactions (patch 0037) ──
+    const [custLock,    setCustLock]    = useState(null);
+    const [custSearch,  setCustSearch]  = useState(job.customerName || '');
+    const [custResults, setCustResults] = useState([]);
+    const [custLoading, setCustLoading] = useState(false);
+    useEffect(() => {
+        fetch(`${variables.API_URL}job/${encodeURIComponent(job.jobId)}/customer-lock`, { headers: authHeaders() })
+            .then(r => r.ok ? r.json() : { isLocked: true, usedOn: null })
+            .then(setCustLock)
+            .catch(() => setCustLock({ isLocked: true, usedOn: null }));
+    }, [job.jobId]);
+    const custLocked = !custLock || custLock.isLocked;
+    useEffect(() => {
+        if (custLocked || !custSearch || custSearch === form.customerName) { setCustResults([]); return; }
+        const t = setTimeout(() => {
+            setCustLoading(true);
+            fetch(`${variables.API_URL}customer/search?searchText=${encodeURIComponent(custSearch)}&pageSize=8&page=1&sortCol=CustomerName&sortDir=ASC`, { headers: authHeaders() })
+                .then(r => r.json()).then(d => setCustResults(d.data || []))
+                .catch(console.error).finally(() => setCustLoading(false));
+        }, 300);
+        return () => clearTimeout(t);
+    }, [custSearch]); // eslint-disable-line
+    const pickCustomer = (c) => {
+        setForm(p => ({ ...p, customerId: c.customerId, customerName: c.customerName }));
+        setCustSearch(c.customerName);
+        setCustResults([]);
+    };
+
     // ── Parent job live-search ──────────────────────────────────
     const [parentSearch,  setParentSearch]  = useState(job.parentJobId || '');
     const [parentResults, setParentResults] = useState([]);
@@ -823,6 +851,10 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
     };
 
     const save = () => {
+        if (!form.customerId || custSearch !== form.customerName) {
+            setSaveError('Pick the customer from the list.');
+            return;
+        }
         setSaving(true);
         setSaveError('');
         const d2n = v => v || null;  // empty string → null for nullable date fields
@@ -963,6 +995,29 @@ const JobEditSlideOver = ({ job, jobTypes, jobStages, onClose, onSaved }) => {
                         </>
                     )}
                     <Sec label="Customer & Project" />
+                    <div className="jf-row">
+                        <div className="jf-field jf-f2" style={{ position: 'relative' }}>
+                            <label>Customer <span className="req">*</span></label>
+                            <input className="jf-input" value={custSearch} disabled={custLocked}
+                                placeholder="Type to search customer…"
+                                title={custLocked && custLock?.usedOn ? `The job already has ${custLock.usedOn}.` : undefined}
+                                onChange={e => setCustSearch(e.target.value)} />
+                            {custLoading && <span className="jf-cust-spinner">⏳</span>}
+                            {custResults.length > 0 && (
+                                <div className="jf-cust-dropdown">
+                                    {custResults.map(c => (
+                                        <div key={c.customerId} className="jf-cust-option" onClick={() => pickCustomer(c)}>
+                                            <span className="jf-cust-code">{c.customerCode}</span>
+                                            <span className="jf-cust-name">{c.customerName}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            {custLocked && custLock?.usedOn && (
+                                <div style={{ fontSize: 11, color: '#b45309', marginTop: 4 }}>🔒 The job already has {custLock.usedOn}, so the customer cannot change.</div>
+                            )}
+                        </div>
+                    </div>
                     <div className="jf-row">
                         <div className="jf-field jf-f2"><label>Project Name</label><input name="projectName" className="jf-input" value={form.projectName || ''} onChange={handle} /></div>
                         <div className="jf-field"><label>External Ref</label><input name="externalRef" className="jf-input" value={form.externalRef || ''} onChange={handle} /></div>

@@ -134,7 +134,7 @@
   <aside class="side" id="side">
     <div class="brand">
       <div class="t">ERP User Manual</div>
-      <div class="s">Getting things done</div>
+      <div class="s">How the system works</div>
     </div>
     <nav id="nav">
       <a href="#intro">1. Getting Started</a>
@@ -143,42 +143,57 @@
       <a class="sub" href="#lifecycle">1.3 Document lifecycle</a>
 
       <div class="grp">Master Data</div>
-      <a href="#customer">2.1 Create a Customer</a>
-      <a href="#supplier">2.2 Create a Supplier</a>
-      <a href="#item">2.3 Create an Item</a>
+      <a href="#customer">2.1 Customer</a>
+      <a href="#supplier">2.2 Supplier</a>
+      <a href="#item">2.3 Item Master</a>
+      <a class="sub" href="#itemtypes">Item types &amp; stockable</a>
+      <a class="sub" href="#uomconv">Units &amp; conversions</a>
+      <a class="sub" href="#variants">Variants &amp; stock levels</a>
 
       <div class="grp">Project &amp; Procurement</div>
       <a href="#cycle">3. The full cycle</a>
-      <a class="sub" href="#job">3.1 Create a Job</a>
+      <a class="sub" href="#stockpools">Job stock &amp; store stock</a>
+      <a class="sub" href="#job">3.1 Job &amp; job types</a>
       <a class="sub" href="#budget">3.2 Job Budget</a>
       <a class="sub" href="#bom">3.3 Bill of Materials</a>
-      <a class="sub" href="#pr">3.4 Purchase Requisition</a>
+      <a class="sub" href="#pr">3.4 Purchase Request</a>
       <a class="sub" href="#po">3.5 Purchase Order</a>
       <a class="sub" href="#grn">3.6 Goods Receipt (GRN)</a>
-      <a class="sub" href="#srv">3.7 Service / Free-Issue</a>
-      <a class="sub" href="#procextra">3.8 More procurement</a>
-      <a class="sub" href="#jobtrack">3.9 Tracking a job</a>
+      <a class="sub" href="#srv">3.7 Service &amp; Free Issue</a>
+      <a class="sub" href="#returns">3.8 RTV &amp; GRN Unregistration</a>
+      <a class="sub" href="#supinv">3.9 Supplier Invoice</a>
+      <a class="sub" href="#subcon">3.10 Subcontracts</a>
+      <a class="sub" href="#jobtrack">3.11 Tracking a job</a>
 
       <div class="grp">Workflow</div>
       <a href="#approvals">4. Approvals</a>
 
       <div class="grp">Finance</div>
       <a href="#invoice">5.1 Tax Invoice</a>
-      <a href="#receipt">5.2 Receipt Voucher</a>
-      <a href="#payment">5.3 Payment Voucher</a>
-      <a href="#notes">5.4 Credit / Debit Note</a>
+      <a href="#delivery">5.2 Delivery Notes</a>
+      <a href="#receipt">5.3 Receipt Voucher</a>
+      <a href="#payment">5.4 Payment Voucher</a>
+      <a href="#notes">5.5 Credit / Debit Note</a>
+      <a href="#receivables">5.6 Receivables &amp; Payables</a>
 
       <div class="grp">Time &amp; Cost</div>
-      <a href="#manhour">Manhours &amp; Timesheets</a>
+      <a href="#manhour">6. Manhours</a>
 
-      <div class="grp">Inventory & Output</div>
-      <a href="#inventory">6. Inventory</a>
-      <a href="#reports">Reports</a>
-      <a href="#printing">7. Printing documents</a>
+      <div class="grp">Inventory</div>
+      <a href="#inventory">7. Inventory &amp; costing</a>
+      <a class="sub" href="#issuerequest">7.1 Issue Request</a>
+      <a class="sub" href="#issuenote">7.2 Issue Note</a>
+      <a class="sub" href="#issuereturn">7.3 Issue Return</a>
+      <a class="sub" href="#transfer">7.4 Stock Transfer</a>
+      <a class="sub" href="#adjustment">7.5 Stock Adjustment</a>
+      <a class="sub" href="#invgrn">7.6 Inventory GRN</a>
+      <a class="sub" href="#stockviews">7.7 Stock screens</a>
 
-      <div class="grp">Administration</div>
-      <a href="#admin">8. Settings (admins)</a>
-      <a href="#reference">9. Status reference</a>
+      <div class="grp">Output &amp; Administration</div>
+      <a href="#reports">8. Reports</a>
+      <a href="#printing">9. Printing</a>
+      <a href="#admin">10. Settings (admins)</a>
+      <a href="#reference">11. Status reference</a>
     </nav>
   </aside>
 
@@ -189,442 +204,914 @@
         <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
         <span class="title">ERP User Manual</span>
       </div>
-      <span class="ver">Version 4.8 · July 2026</span>
+      <span class="ver">Version 5.0 · 3 December 2026</span>
     </div>
 
     <div class="content">
 
       <!-- ══ 1. GETTING STARTED ══ -->
       <h1 id="intro">Getting Started</h1>
-      <p class="lead">This manual walks you through the everyday tasks in the ERP — creating master
-        records, running the procurement cycle, sending documents through approval, and raising
-        invoices and vouchers. Screens follow the same pattern throughout, so once you learn one, the rest feel familiar.</p>
+      <p class="lead">This manual explains how the system works: what each screen is for, how one document
+        feeds the next, how stock and job cost are worked out, and what the system stops you from doing and why.
+        Read section 3 first — the job, its budget and its BOM drive almost everything else.</p>
 
-      <div class="note info"><span class="lbl">What you see &amp; what you can do depends on your role</span>
-        The <strong>menus</strong> in the left panel, and the <strong>action buttons</strong> on every screen —
-        <strong>Add, Edit, Approve, Print, Delete, Revise</strong> — appear <em>only</em> if your assigned
-        <strong>role</strong> grants them. Two people can open the same document and see different buttons.
-        If a menu or button you expect is missing, your role simply doesn't include it — ask your administrator.
+      <div class="note info"><span class="lbl">What you see depends on your role</span>
+        Menus in the left panel, tabs on a page and buttons such as <strong>Add, Edit, Approve, Print, Delete, Revise</strong>
+        appear only if one of your <strong>roles</strong> allows them. A user can hold more than one role; the rights add up.
+        Money figures on jobs (order value, invoiced, balance) are shown only to roles that have the <em>View Financials</em> right —
+        others see the job without the amounts. If something you need is missing, ask your administrator.
       </div>
       <div class="note warn"><span class="lbl">No role, no access</span>
-        If your account has <strong>no role</strong> assigned (or a role with no screens), sign-in is refused with a
-        clear message. You must be given a role before you can use the system.
+        An account with no role, or with a role that opens no screen, cannot sign in.
       </div>
 
       <h3 id="signin">1.1 Signing in</h3>
       <ol class="steps">
-        <li>Open the application URL. A branded sign-in screen appears for your company.</li>
-        <li>Enter your <strong>Username</strong> and <strong>Password</strong>, then click <strong>Sign In</strong>.</li>
+        <li>Open the application address. The sign-in screen shows your company's logo.</li>
+        <li>Enter your <strong>Username</strong> and <strong>Password</strong> and click <strong>Sign In</strong>.</li>
         <li>Forgot your password? Click <strong>Forgot password?</strong>, enter your username and email, and a reset link is sent to you.</li>
       </ol>
-      <div class="note warn"><span class="lbl">One session at a time</span>
-        Each account can be signed in on one PC at a time. If you see “Already signed in on another PC”,
-        continuing here will sign the other one out. Your session ends when you close the browser.
-      </div>
+      <div class="tbl-wrap"><table>
+        <tr><th>Rule</th><th>What happens</th></tr>
+        <tr><td>One session per account</td><td>If you are already signed in on another PC, signing in here ends that other session.</td></tr>
+        <tr><td>Wrong password too many times</td><td>After the set number of failed attempts (5 by default) the account is locked for a set time (15 minutes by default). Wait, or ask an administrator.</td></tr>
+        <tr><td>After a system update</td><td>Everyone is asked to sign in again.</td></tr>
+        <tr><td>Maintenance</td><td>While the system is being updated, a maintenance page is shown instead of the sign-in screen.</td></tr>
+      </table></div>
 
       <h3 id="navigate">1.2 Navigating the app</h3>
       <ul class="plain">
-        <li><strong>Left menu</strong> — groups every module (Masters, Procurement, Finance, Inventory, Settings). Click a module to open its list.</li>
-        <li><strong>List screen</strong> — search, filter and page through records; click a row to open its <strong>detail page</strong>.</li>
-        <li><strong>Detail page</strong> — a header summary (KPI strip) on top, then <strong>tabs</strong> (Overview, Lines, Documents, Approval, …). Action buttons (Edit, Submit, Print, Delete) sit in the top-right.</li>
+        <li><strong>Left menu</strong> — Dashboard, Masters, Job Costing, Procurement, Inventory, Finance, Manhour, Reports, Settings, User Management and Admin. Click a group to open it.</li>
+        <li><strong>List screens</strong> — search, filter (the filter panel), sort by clicking a column, choose page size, and export where an <em>Export CSV</em> button is shown. Click a row to open the record.</li>
+        <li><strong>Detail pages</strong> — a header with the number and status, a row of figures (KPI strip), then <strong>tabs</strong> (Overview, Lines, Documents, Approval, History…). Action buttons are at the top right.</li>
+        <li><strong>Bell</strong> — tasks for you, for example "Approve supplier …" for finance, or a PR waiting for procurement. Click a task to open the document.</li>
+        <li><strong>My Approvals</strong> — every document waiting for you, from every module, in one list (section 4).</li>
       </ul>
 
       <h3 id="lifecycle">1.3 How a document moves — its lifecycle</h3>
-      <p>Most business documents (PR, PO, GRN, Invoice, Vouchers) follow the same lifecycle. The
-        <strong>status badge</strong> on the document always tells you where it is.</p>
+      <p>Most documents follow the same path. The <strong>status badge</strong> always tells you where a document is.</p>
       <div class="tbl-wrap"><table>
         <tr><th>Stage</th><th>What it means</th><th>What you can do</th></tr>
-        <tr><td><span class="chip c-draft">Draft</span></td><td>Being created / edited. Not yet in the workflow.</td><td>Edit freely, then <strong>Submit for Approval</strong>.</td></tr>
-        <tr><td><span class="chip c-pend">Pending</span> / <span class="chip c-prog">In&nbsp;Progress</span></td><td>Submitted and waiting for an approver at the current level.</td><td>Approver acts; submitter may Cancel.</td></tr>
-        <tr><td><span class="chip c-appr">Approved</span> / <span class="chip c-appr">Confirmed</span></td><td>Fully approved — ready for the next step (e.g. a PO can now receive a GRN).</td><td>Proceed downstream; Print.</td></tr>
-        <tr><td><span class="chip c-back">Sent Back</span></td><td>An approver returned it to the submitter for correction.</td><td>Fix and re-submit.</td></tr>
-        <tr><td><span class="chip c-rej">Rejected</span></td><td>An approver declined it. Closed.</td><td>Copy to a new document if needed.</td></tr>
-        <tr><td><span class="chip c-canc">Cancelled</span></td><td>Withdrawn by the submitter or voided.</td><td>—</td></tr>
+        <tr><td><span class="chip c-draft">Draft</span></td><td>Being created or corrected. Nothing has happened to stock, cost or money yet.</td><td>Edit, add lines, delete, then <strong>Submit</strong>.</td></tr>
+        <tr><td><span class="chip c-pend">Pending Level N</span></td><td>Submitted; waiting for the approver(s) of level N.</td><td>Approvers act. The submitter can cancel the request.</td></tr>
+        <tr><td><span class="chip c-appr">Approved</span> / <span class="chip c-appr">Confirmed</span> / <span class="chip c-appr">Received</span> / <span class="chip c-appr">Posted</span></td><td>Final. The document now has its effect — stock moves, cost is counted, money is owed.</td><td>Next document in the chain; Print; Revise or Amend where allowed.</td></tr>
+        <tr><td><span class="chip c-back">Sent back</span></td><td>An approver returned it. It goes back to <strong>Draft</strong>.</td><td>Correct it and submit again; approval starts from level 1.</td></tr>
+        <tr><td><span class="chip c-rej">Rejected</span></td><td>An approver refused it.</td><td>It goes no further.</td></tr>
+        <tr><td><span class="chip c-canc">Cancelled</span> / <span class="chip c-canc">Closed</span></td><td>Withdrawn, or finished with nothing more to come.</td><td>—</td></tr>
       </table></div>
+      <div class="note tip"><span class="lbl">Why some actions ask for your password</span>
+        Approving, cancelling a GRN, confirming an issue return, revising an invoice and similar actions that change stock,
+        cost or money ask for your <strong>login password</strong> again. This proves the person at the keyboard is the user signed in,
+        and the action is recorded under your name with the date and any reason you typed.
+      </div>
 
       <!-- ══ 2. MASTERS ══ -->
       <h1>Master Data</h1>
-      <p class="lead">Masters are the reference records — customers, suppliers and items — that every
-        transaction pulls from. Set them up once; reuse them everywhere.</p>
+      <p class="lead">Masters are the records every transaction picks from: customers, suppliers and items. A mistake in a
+        master repeats on every document that uses it, so these screens carry their own checks.</p>
 
-      <h2 id="customer">2.1 Create a Customer</h2>
-      <p><span class="path">Masters ▸ Customers</span></p>
+      <h2 id="customer">2.1 Customer</h2>
+      <p><span class="path">Masters ▸ Customer</span></p>
+      <h3>What it is for</h3>
+      <p>A customer is the company you sell to. Every <strong>job</strong> belongs to one customer, and every tax invoice, delivery note,
+        receipt voucher and credit note is raised against a customer. The customer record supplies the name, address, tax number and
+        currency printed on those documents, and holds the <strong>credit rules</strong> that decide whether new invoices may be approved.</p>
+      <h3>Create a customer — step by step</h3>
       <ol class="steps">
-        <li>Open <strong>Customers</strong> and click <strong>+ New Customer</strong>.</li>
-        <li>Enter the core details: <strong>Customer Name</strong>, code, <strong>Currency</strong>, <strong>Payment Terms</strong>, <strong>Credit Limit</strong> / <strong>Credit Days</strong>, and the <strong>VAT / TRN</strong> number.</li>
-        <li>Save. The customer opens on its detail page with tabs.</li>
-        <li>Open the <strong>Contacts</strong> tab → add contact persons (name, designation, phone, email). Mark one as <em>primary</em>.</li>
-        <li>Open the <strong>Addresses</strong> tab → add one or more addresses (Billing, Shipping…). Set the <strong>Default</strong> address — it is what appears on invoices.</li>
+        <li>Open <strong>Customer</strong> → <strong>+ New Customer</strong>.</li>
+        <li>Enter the <strong>Customer Name</strong> exactly as it must print on the invoice. The customer code is given by the system.</li>
+        <li><strong>Country</strong> — required on a new customer. <strong>Currency</strong> — the currency you invoice in.</li>
+        <li><strong>Payment Terms</strong>, <strong>Credit Days</strong>, <strong>Credit Limit</strong> and the tax / VAT number.</li>
+        <li>Save, then add <strong>Contacts</strong> (mark one primary) and <strong>Addresses</strong> (Billing, Shipping…). A new address starts in the
+            customer's country. The <strong>default</strong> address fills new invoices.</li>
       </ol>
-      <div class="note tip"><span class="lbl">Credit hold</span>
-        A customer can be placed on <strong>Credit Hold</strong>. While on hold, new invoices for that customer
-        cannot be approved until the hold is cleared.
+      <h3>Credit limit, credit days and credit hold</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Field</th><th>What the system does with it</th></tr>
+        <tr><td><strong>Credit Limit</strong></td><td>The most the customer may owe at one time across unpaid invoices.</td></tr>
+        <tr><td><strong>Credit Days</strong></td><td>Days after the invoice date before payment is overdue.</td></tr>
+        <tr><td><strong>Credit Flag</strong></td><td>Green, Yellow or Red, shown on the customer page as a quick warning.</td></tr>
+        <tr><td><strong>Credit Hold</strong></td><td>While a customer is on hold, <strong>a new invoice for that customer cannot be approved</strong>. A hold can be set by hand with a note, or automatically (below).</td></tr>
+      </table></div>
+      <div class="note info"><span class="lbl">Example — automatic hold</span>
+        Credit limit 100,000, credit days 30. The system checks all customers on a timer (every 60 minutes by default).
+        If unpaid invoices reach 112,000, the customer is put on hold with the note "outstanding balance exceeds credit limit".
+        If one invoice is 45 days old, the note is "invoice overdue beyond credit days". When receipts bring the balance back
+        within the rules, finance releases the hold and invoices can be approved again.
+      </div>
+      <p><strong>Delete</strong> on a customer only makes it inactive — the record and its history stay. <strong>Export CSV</strong> on the list
+        exports every filtered customer with full details (country, currency, terms, tax number, default address, primary contact, credit flag).</p>
+
+      <h2 id="supplier">2.2 Supplier</h2>
+      <p><span class="path">Masters ▸ Supplier</span></p>
+      <h3>What it is for</h3>
+      <p>A supplier is anyone you buy from: material vendors, subcontractors, service and hire companies. Purchase orders, GRNs, service
+        receipts, supplier invoices, payment vouchers and debit notes all use it. In companies where the setting is on, a supplier
+        must be <strong>approved by finance</strong> before it can be put on a purchase order.</p>
+      <h3>Create a supplier — step by step</h3>
+      <ol class="steps">
+        <li>Open <strong>Supplier</strong> → <strong>+ New Supplier</strong>. Enter name, short name, type and category. The code is given on save.</li>
+        <li><strong>Country</strong> (required), currency, payment terms, credit days and payment mode.</li>
+        <li><strong>Tax Treatment</strong> (required). For an Indian supplier: Registered Regular, Composition, Unregistered or Overseas —
+            a registered type needs the 15-character GST number. For other countries: VAT Registered, Not VAT Registered or Overseas —
+            VAT Registered needs the VAT / tax number.</li>
+        <li>Save, then fill <strong>Contacts</strong>, <strong>Addresses</strong> and <strong>Bank</strong> on their tabs.</li>
+      </ol>
+      <h3>Supplier approval</h3>
+      <p>Saving a new supplier creates a task in the bell for finance (finance manager and finance officer roles): <em>"Approve supplier …"</em>.
+        The <strong>Approval</strong> card on the supplier lists five checks; <strong>Approve</strong> stays grey until all are met.</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Check</th><th>How to meet it</th></tr>
+        <tr><td>Country</td><td>Overview — Country</td></tr>
+        <tr><td>At least one active bank account</td><td>Bank tab</td></tr>
+        <tr><td>Tax treatment, with the GST / VAT number when registered</td><td>Overview — Tax Treatment and number</td></tr>
+        <tr><td>At least one contact</td><td>Contacts tab</td></tr>
+        <tr><td>At least one address</td><td>Addresses tab</td></tr>
+      </table></div>
+      <div class="note warn"><span class="lbl">What approval controls</span>
+        When the company setting "approved suppliers only on PO" is on, the PO supplier list shows only approved suppliers and saving a
+        PO with an unapproved one is refused. <strong>Adding or changing a bank account withdraws the approval automatically</strong> and
+        a new task goes to finance — so a changed bank account is always checked before anyone is paid. POs already made are not affected.
+        The supplier list has an <strong>Approval</strong> filter (All / Approved / Not Approved).
       </div>
 
-      <h2 id="supplier">2.2 Create a Supplier</h2>
-      <p><span class="path">Masters ▸ Suppliers</span></p>
-      <ol class="steps">
-        <li>Open <strong>Suppliers</strong> → <strong>+ New Supplier</strong>.</li>
-        <li>Enter name, code, currency, payment/delivery terms and tax number.</li>
-        <li>Add <strong>Contacts</strong> and <strong>Addresses</strong> on their tabs, exactly like a customer.</li>
-      </ol>
-      <p>Suppliers you create here become selectable on Purchase Orders and supplier invoices.</p>
+      <!-- ── 2.3 ITEM MASTER ── -->
+      <h2 id="item">2.3 Item Master</h2>
+      <p><span class="path">Inventory ▸ Items</span></p>
+      <h3>What the item master is</h3>
+      <p>The item master is the single list of everything the company buys, stocks or uses on a job — steel, cable, bolts, paint, services,
+        subcontract work, hire. No BOM line, request, order, receipt or issue can be made for something that is not here. Because there is
+        one list for the whole company, the same cable bought for three jobs is one item: its stock adds up, its prices can be compared across
+        suppliers, and every job that used it can be found.</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Where the item is used</th><th>What the item decides there</th></tr>
+        <tr><td>Budget item lines and BOM lines</td><td>Code, name and which units may be used</td></tr>
+        <tr><td>PR and PO lines</td><td>Unit, unit conversion, last purchase price</td></tr>
+        <tr><td>GRN</td><td>Whether the receipt goes into stock (stockable) or becomes a service receipt, and the unit stock is counted in</td></tr>
+        <tr><td>Issue request, issue note, return, transfer, adjustment</td><td>Stock balance and FIFO cost</td></tr>
+        <tr><td>Issue costing and in-house stock</td><td>The item's <strong>Budget Header</strong> — the budget line an issue's cost is reported under, and which in-house job's stock is used first</td></tr>
+        <tr><td>Stock Alerts</td><td>Min stock, reorder level and max stock on its variant</td></tr>
+      </table></div>
 
-      <h2 id="item">2.3 Create an Item</h2>
-      <p><span class="path">Masters ▸ Items</span></p>
+      <h3>Create an item — step by step</h3>
       <ol class="steps">
         <li>Open <strong>Items</strong> → <strong>+ New Item</strong>.</li>
-        <li>Enter <strong>Item Code</strong> and <strong>Item Name</strong>.</li>
-        <li>Set the item's <strong>units of measure</strong>:
-          <ul class="plain">
-            <li><strong>Base UOM</strong> — the unit stock is held and valued in (e.g. <code>PCS</code>).</li>
-            <li><strong>Purchase UOM</strong> — the unit you buy in on a PO (e.g. <code>BOX</code>).</li>
-            <li><strong>Sales UOM</strong> — the unit you sell / invoice in.</li>
-          </ul>
-        </li>
-        <li>Set whether the item is <strong>Stockable</strong> (tracked in inventory) and, if used, its <strong>budget / cost category</strong>.</li>
-        <li>Save. The item is now available on requisitions, orders and receipts.</li>
+        <li><strong>Item Code</strong> — type a code, or leave it blank and the system gives one (<code>ITM-</code> and six digits, e.g. <code>ITM-036451</code>).
+            A typed code must be unique; a duplicate is refused naming the item that already has it.</li>
+        <li><strong>Item Name</strong> — the full description printed on PR, PO and GRN, e.g. "MS Plate 12 mm 1500 x 6000". Arabic name and short description are optional.</li>
+        <li><strong>Item Type</strong> (required) — see the next table. It also sets <strong>Stockable</strong>.</li>
+        <li><strong>Category / Sub-Category</strong> — for search, reports and alerts.</li>
+        <li><strong>Budget Header</strong> — the cost header this item normally belongs to (e.g. Steel Materials).</li>
+        <li><strong>Base UOM</strong>, <strong>Purchase UOM</strong>, <strong>Sales UOM</strong> — see "Units of measure" below.</li>
+        <li>Barcode, HS Code, and the flags <strong>Saleable</strong>, <strong>Purchasable</strong>, <strong>Active</strong>. Save.</li>
+        <li>Open the item and fill the <strong>Variants</strong>, <strong>Specs</strong> and <strong>UOM</strong> tabs as needed.</li>
       </ol>
 
-      <h3 id="uomconv">UOM conversion — buy in one unit, stock in another</h3>
-      <p>When an item is purchased in a different unit from how it is stored — bought by the
-        <strong>BOX</strong> but issued by the <strong>PIECE</strong> — define a <strong>UOM conversion</strong> so
-        the system converts quantities automatically. No manual maths, and stock stays correct in the base unit.</p>
-      <ol class="steps">
-        <li>Open the item and go to its <strong>UOM Conversions</strong>.</li>
-        <li>Add a conversion with <strong>From UOM</strong>, <strong>To UOM</strong> and a <strong>Conversion Factor</strong>.
-            Example — <em>From <code>BOX</code> → To <code>PCS</code>, Factor <code>12</code></em> means 1 box = 12 pieces.</li>
-        <li>Save. Now a PO for <strong>5 BOX</strong> receives as <strong>60 PCS</strong> into stock, and costing,
-            balances and issues all stay right in the base unit.</li>
-      </ol>
-      <div class="note tip"><span class="lbl">Why it matters</span>
-        Conversions keep <strong>purchase, stock and sales units</strong> consistent — you order and receive in the
-        supplier's unit while inventory, budget and issues all work in the base unit.
+      <h3 id="itemtypes">Item types and Stockable — what each changes</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Item type</th><th>Stockable</th><th>What happens on a GRN</th><th>Typical use</th></tr>
+        <tr><td><strong>Material</strong></td><td>Always</td><td>Quantity goes into stock (job stock or store stock, see 3)</td><td>Steel, cable, pipe, fittings</td></tr>
+        <tr><td><strong>Consumable</strong></td><td>Always</td><td>Into stock</td><td>Welding rods, discs, gases, paint</td></tr>
+        <tr><td><strong>Equipment</strong></td><td>Always</td><td>Into stock</td><td>Tools and equipment you keep</td></tr>
+        <tr><td><strong>Service</strong>, <strong>Labour</strong>, <strong>Subcontract</strong>, <strong>Equipment Hire</strong></td><td>Never</td><td>No stock. A service receipt is made automatically for the line</td><td>Galvanising, testing, crane hire</td></tr>
+        <tr><td><strong>Overhead</strong>, <strong>Commission / Agency Fee</strong></td><td>Never</td><td>No stock; cost only</td><td>Fees and overheads charged to a job</td></tr>
+      </table></div>
+      <p><strong>Stockable</strong> means the item is counted and valued in stock: receiving it raises the quantity, issuing it lowers the quantity.
+        A non-stockable item is never in stock — receiving it only records that the service was done. The Stockable tick follows the item
+        type and cannot be set by hand.</p>
+      <div class="note warn"><span class="lbl">What the system stops — item</span>
+        <ul class="plain">
+          <li>An item with stock on hand cannot be made non-stockable, or changed to a service type.</li>
+          <li>A non-stockable item cannot be put on a stock adjustment or received into stock.</li>
+          <li>An <strong>inactive</strong> item cannot be ordered or used on new lines. Make it active first.</li>
+          <li>An item used on any document cannot be deleted — make it inactive instead. This keeps history and stock correct.</li>
+        </ul>
       </div>
 
-      <h3 id="itemimport">Bulk import items from Excel</h3>
-      <p>To load many items at once instead of adding them one by one:</p>
+      <h3 id="uomconv">Units of measure (UOM) and conversions</h3>
+      <p>A unit of measure is how a quantity is counted — Nos, Mtr, Kg, Roll, Box, Length. Every item has three:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Unit</th><th>Used for</th><th>Example — cable</th></tr>
+        <tr><td><strong>Base UOM</strong></td><td>Stock is <strong>counted and valued</strong> in this unit. Stock balance, FIFO cost, issue requests and transfers always use it.</td><td><code>Mtr</code></td></tr>
+        <tr><td><strong>Purchase UOM</strong></td><td>The unit the supplier sells in. Must be the base unit, or a unit with a conversion.</td><td><code>Roll</code></td></tr>
+        <tr><td><strong>Sales UOM</strong></td><td>The unit you invoice in. Same rule.</td><td><code>Mtr</code></td></tr>
+      </table></div>
+      <p>A <strong>UOM conversion</strong> tells the system how many base units are in one other unit. It always leads <em>to the base unit</em>.
+        Without it the system cannot turn "3 Roll" into metres, so any line in another unit is refused with a message that names the missing conversion.</p>
       <ol class="steps">
-        <li>On the <strong>Items</strong> list, choose <strong>Import</strong>. The screen shows the required
-            column layout (download the template if one is offered).</li>
-        <li>Fill <strong>one row per item</strong> — <strong>Item Code</strong>, <strong>Item Name</strong>,
-            <strong>Base UOM</strong>, <strong>Purchase UOM</strong>, <strong>Sales UOM</strong>, stockable flag,
-            category, etc. UOMs may be entered by their <strong>code or name</strong>.</li>
-        <li>Upload the file. Each row is <strong>validated</strong> — good rows are imported, and any row with a
-            problem (missing name, unknown UOM…) is listed <strong>with the reason</strong>, so you fix and
-            re-upload just those.</li>
+        <li>Open the item → <strong>UOM</strong> tab → add <strong>From UOM</strong> <code>Roll</code>, <strong>To UOM</strong> <code>Mtr</code> (the base unit), <strong>Factor</strong> <code>100</code>.</li>
+        <li>Save. Roll can now be used on this item's BOM, PR, PO and GRN lines, and set as its Purchase UOM.</li>
+      </ol>
+      <h3>Worked example — one unit through the whole chain</h3>
+      <p>Cable: base unit Mtr, purchase unit Roll, conversion 1 Roll = 100 Mtr. The PO is in a foreign currency at rate 1.</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Document</th><th>What you enter</th><th>What the system does</th></tr>
+        <tr><td>BOM line</td><td>3 Roll</td><td>Need recorded as 3 Roll</td></tr>
+        <tr><td>PR line (Import from BOM)</td><td>3 Roll</td><td>Unit is taken from the BOM line and locked</td></tr>
+        <tr><td>PO line (Import from PR)</td><td>3 Roll at 1,500.00</td><td>Unit locked to the PR line; line value 4,500.00</td></tr>
+        <tr><td>GRN</td><td>Receive 3 Roll</td><td>Unit locked to the PO line. Stock <strong>+300 Mtr</strong> at 15.00 per Mtr (1,500 ÷ 100)</td></tr>
+        <tr><td>Issue note</td><td>Issue 35 Mtr</td><td>Stock −35 Mtr; cost 35 × 15.00 = 525.00 (see 7 for which issues charge the job)</td></tr>
+        <tr><td>Stock balance</td><td>—</td><td>265 Mtr, value 3,975.00</td></tr>
+      </table></div>
+      <div class="note tip"><span class="lbl">Choosing the BOM unit</span>
+        The unit chosen on the BOM line carries to the PR, PO and GRN. Issue requests are always in the base unit, and a request line pulled
+        from a BOM line needs that BOM line in the base unit. So: if material will be requested from the store against the BOM, keep the BOM
+        line in the base unit (300 Mtr). If you must order in the supplier's pack, put the BOM line in that unit (3 Roll) and request from the
+        store without the BOM link.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — units</span>
+        <ul class="plain">
+          <li><strong>Base unit locked once used.</strong> If any document or stock movement already uses the item, its base unit cannot change. Add a conversion instead.</li>
+          <li><strong>Conversion locked once posted.</strong> A conversion used on a received GRN, confirmed issue, posted adjustment or posted RTV cannot be changed or removed — that would change the meaning of stock already counted.</li>
+          <li>A conversion cannot be removed while its unit is the item's Purchase or Sales UOM.</li>
+          <li>Each line follows the one before: PR line = BOM line unit, PO line = PR line unit, GRN line = PO line unit, return = unit of the line returned.
+              Once a later document uses a line, the earlier line's unit cannot change.</li>
+          <li>The same item cannot sit twice on one budget header in two different units.</li>
+        </ul>
+      </div>
+
+      <h3 id="variants">Variants, stock levels and specs</h3>
+      <p>The <strong>Variants</strong> tab holds one row per version of the item — brand, model, size, colour, grade, manufacturer part number,
+        <strong>Country of Origin</strong>, weight, shelf life, lead time (days), standard cost and list price. Each variant also carries:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Level</th><th>Meaning</th><th>Used by</th></tr>
+        <tr><td><strong>Min Stock</strong></td><td>Stock should never fall below this</td><td>Stock Alerts: <em>Below Min</em></td></tr>
+        <tr><td><strong>Reorder Level</strong></td><td>Time to buy again</td><td>Stock Alerts: <em>Below Reorder</em></td></tr>
+        <tr><td><strong>Max Stock</strong></td><td>Do not hold more than this</td><td>Stock Alerts: <em>Overstock</em></td></tr>
+      </table></div>
+      <div class="note info"><span class="lbl">Example</span>
+        Bolts M16: Min 200, Reorder Level 500, Max 2,000. Stock 450 → the item shows on Stock Alerts as <em>Below Reorder</em>.
+        Stock 150 → <em>Below Min</em>. Stock 0 → <em>Zero Stock</em>. Stock 2,400 → <em>Overstock</em>. Alerts are a list to act on;
+        the buyer still raises the purchase through the job's BOM and PR.
+      </div>
+      <p>The <strong>Specs</strong> tab holds technical data as name, value and unit (thickness 12 mm, rating IP65…).</p>
+
+      <h3 id="itemimport">Bulk import items from Excel</h3>
+      <ol class="steps">
+        <li>On the Items list choose <strong>Import</strong> and download the template.</li>
+        <li>One row per item: Item Code (required for import), Item Name, Item Type, Category, Base / Purchase / Sales UOM (code or name),
+            and the flags. Leave Stockable blank to take it from the item type.</li>
+        <li>Upload. Every row is checked; good rows are saved and rows with a problem are listed with the reason, so you correct and re-upload only those.</li>
       </ol>
       <div class="note warn"><span class="lbl">Before you import</span>
-        The <strong>UOMs you reference must already exist</strong> in the system — an unknown UOM code / name makes
-        that row fail. <strong>Item Code</strong> and <strong>Base UOM</strong> are required on every row.
+        Units must already exist, and a Purchase or Sales unit other than the base unit needs its conversion — add those afterwards on the UOM tab,
+        or import with all three units equal to the base unit first.
       </div>
 
       <!-- ══ 3. PROJECT & PROCUREMENT CYCLE ══ -->
       <h1 id="cycle">Project &amp; Procurement Cycle</h1>
-      <p class="lead">For a project (customer) job, buying never starts with a purchase order. It starts
-        with the <strong>Job</strong>, then its <strong>Budget</strong>, then its <strong>BOM</strong> —
-        each approved in turn. Only after the BOM is approved does <strong>PR&nbsp;→&nbsp;PO&nbsp;→&nbsp;GRN</strong> open up.</p>
-
-      <div class="note warn"><span class="lbl">Follow the sequence — it is enforced</span>
-        You cannot raise a Purchase Requisition until the job's <strong>Budget</strong> and <strong>BOM</strong>
-        are approved. Work through the steps below in order.
-      </div>
+      <p class="lead">A <strong>job</strong> is one customer order (or one in-house activity). Its <strong>budget</strong> sets how much may be spent.
+        Its <strong>BOM</strong> lists the material it needs. Buying then runs <strong>PR&nbsp;→&nbsp;PO&nbsp;→&nbsp;GRN</strong>, and each step can only
+        take what the step before it allows.</p>
 
       <div class="tbl-wrap"><table>
-        <tr><th>Step</th><th>Do this</th><th>You reach</th></tr>
-        <tr><td>1</td><td>Create the <strong>Job</strong> and fill all its details, then submit</td><td><span class="chip c-appr">Job Approved</span></td></tr>
-        <tr><td>2</td><td>Create the <strong>Budget</strong> (cost categories &amp; amounts), then submit</td><td><span class="chip c-appr">Budget Approved</span></td></tr>
-        <tr><td>3</td><td>Create the <strong>BOM</strong> from the approved budget, then submit</td><td><span class="chip c-appr">BOM Approved</span></td></tr>
-        <tr><td>4</td><td>Raise a <strong>PR</strong> → convert to <strong>PO</strong> → receive with a <strong>GRN</strong></td><td>Material received</td></tr>
+        <tr><th>Step</th><th>Do this</th><th>Where</th><th>It must be</th></tr>
+        <tr><td>1</td><td>Create the <strong>Job</strong> and submit it</td><td>Job Costing ▸ Jobs</td><td><span class="chip c-appr">Job Approved</span></td></tr>
+        <tr><td>2</td><td>Enter the <strong>Budget</strong> (not above the order value) and approve it</td><td>Job ▸ Budget tab</td><td><span class="chip c-appr">Budget Approved</span></td></tr>
+        <tr><td>3</td><td>Build the <strong>BOM</strong> and submit it</td><td>Procurement ▸ BOM</td><td><span class="chip c-appr">BOM Approved</span></td></tr>
+        <tr><td>4</td><td>Raise a <strong>PR</strong> by importing BOM lines</td><td>Procurement ▸ Purchase Request</td><td><span class="chip c-appr">PR Approved</span></td></tr>
+        <tr><td>5</td><td>Raise a <strong>PO</strong> by importing PR lines</td><td>Procurement ▸ Purchase Order</td><td><span class="chip c-appr">PO Approved</span></td></tr>
+        <tr><td>6</td><td>Receive on a <strong>GRN</strong>, then issue to the job</td><td>Procurement ▸ GRN · Inventory ▸ Issue Notes</td><td>Material on the job</td></tr>
       </table></div>
+      <p>The strip at the top of every job shows <strong>Job → Budget → BOM</strong> approval side by side, so you can see which step is still open.</p>
 
-      <div class="note info"><span class="lbl">In-house jobs — still tied to a budget header</span>
-        The full <strong>Job → Budget → BOM → PR → PO → GRN</strong> path applies to <strong>project /
-        customer jobs</strong>. <strong>In-house jobs</strong> follow a shorter path (not gated by BOM approval),
-        but each in-house job is still linked to a <strong>budget header</strong>: you may only purchase items
-        that fall <strong>under that job's budget</strong>. That link is what lets the system <strong>track every
-        item</strong> bought and consumed against the job, and keeps spend inside the approved budget.
+      <div class="cards">
+        <div class="card"><h4>BOM limits the PR</h4><p>A PR line comes only from an approved BOM line, and cannot ask for more than the BOM line still has open.</p></div>
+        <div class="card"><h4>PR limits the PO</h4><p>A PO line comes only from an approved PR line of the same job, and cannot order more than the PR line still has open.</p></div>
+        <div class="card"><h4>PO limits the GRN</h4><p>A GRN line cannot receive more than the PO line still has open, and always takes the PO line's price and unit.</p></div>
       </div>
 
-      <h2 id="job">3.1 Create a Job</h2>
-      <p><span class="path">Jobs ▸ Jobs</span></p>
+      <h3 id="stockpools">Job stock and store stock — the key idea</h3>
+      <p>Every unit in stock belongs to one of two pools. Which pool it lands in is decided by the job on the PO:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th></th><th>Job stock</th><th>Store stock (in-house stock)</th></tr>
+        <tr><td><strong>How it gets there</strong></td><td>GRN of a PO for a <strong>customer job</strong> (Enclosure, Bund Tank, Electrical…)</td><td>GRN of a PO for an <strong>In-House job</strong>; opening stock and other stock adjustments; direct store receipts</td></tr>
+        <tr><td><strong>Who can use it</strong></td><td>Only that job</td><td>Any job</td></tr>
+        <tr><td><strong>How it leaves</strong></td><td>Issue note of type <strong>Not Include in Costing</strong></td><td>Issue note of type <strong>Include in Costing</strong></td></tr>
+        <tr><td><strong>When the job is charged</strong></td><td>Already at the <strong>PO</strong> — the PO value counts as the job's cost, so the issue adds nothing</td><td>At the <strong>issue</strong>, at FIFO cost (oldest batch first)</td></tr>
+      </table></div>
+      <div class="note info"><span class="lbl">Why two pools</span>
+        Material bought for a customer job is paid for by that job, so nobody else may take it. Material bought by an in-house job is general
+        stock: it is charged to whichever job finally uses it. This keeps each job's cost true whether its material was bought for it or taken from the store.
+      </div>
+
+      <!-- ── 3.1 JOB ── -->
+      <h2 id="job">3.1 Job and job types</h2>
+      <p><span class="path">Job Costing ▸ Jobs</span></p>
+      <p>A job is the container for everything done for one order: its budget, BOM, purchases, receipts, issues, manhours, expenses,
+        deliveries and invoices. Cost is always collected per job, so the job tells you at any time what was budgeted, what was spent and what is left.</p>
+
+      <h3>Job types — what each changes</h3>
+      <p>The job type is chosen when the job is created and decides how the system treats the job. Each type has three switches:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Switch</th><th>When on</th><th>Example types</th></tr>
+        <tr><td><strong>Costing required</strong></td><td>The job must have an <strong>approved budget</strong> before POs, GRNs, service receipts, issue notes, RTVs, job expenses and invoices can be saved, and approved PO value counts as the job's actual cost.</td><td>Enclosure, Bund Tank, Electrical, Mufflers, Fluid System, Others, Additional</td></tr>
+        <tr><td><strong>Requires parent job</strong></td><td>A <strong>Parent Job</strong> must be chosen. Used for extra work billed under an existing job. The parent cannot itself be an additional job.</td><td>Additional</td></tr>
+        <tr><td><strong>Budget header linked</strong></td><td>The job is an <strong>in-house</strong> job: it is not costed, its GRNs go into <strong>store stock</strong> that any job can draw on, and only users with the in-house procurement roles may raise its PRs.</td><td>In House Jobs</td></tr>
+      </table></div>
+      <p>The job number is built from the job type's prefix and the year, e.g. <code>EC26-300005</code> for an Enclosure job of 2026.</p>
+
+      <h3>Create a job — step by step</h3>
       <ol class="steps">
         <li>Open <strong>Jobs</strong> → <strong>+ New Job</strong>.</li>
-        <li>Fill the details: job name / number, <strong>Customer</strong>, description, <strong>Job Type</strong>
-            (this scopes the BOM later), currency &amp; exchange rate, dates and any LPO / reference.</li>
-        <li>Save as <span class="chip c-draft">Draft</span>, then <strong>Submit for Approval</strong>. Complete
-            every mandatory field — the system validates them before the job can enter the workflow.</li>
-        <li>Once <span class="chip c-appr">Approved</span>, the job is live and you can create its budget.</li>
+        <li><strong>Job Type</strong>, <strong>Customer</strong>, <strong>Job Date</strong> and <strong>Stage</strong> (required). For an Additional job, the <strong>Parent Job</strong>.</li>
+        <li><strong>Currency</strong> and <strong>Exc. Rate</strong> — the order currency. Order value is kept in it; costs and budgets are shown in base currency, converted at this rate.</li>
+        <li><strong>Order Value</strong> and <strong>Advance</strong>. The order value is the ceiling for the budget (3.2).</li>
+        <li>Project Name, Job Description, LPO Ref / LPO Date, Contract Ref, External Ref, Expected Delivery and Expected Completion.</li>
+        <li>Save — the job is <span class="chip c-draft">Draft</span>. Open the <strong>Approval</strong> tab and submit. The job approval policy can depend on the order value.</li>
       </ol>
+      <p>An in-house job's edit panel also shows a <strong>Budget Header</strong> (optional): the header whose items this job usually holds. When an issue
+        needs in-house stock and several in-house jobs hold the item, the job of the item's own header is preferred.</p>
 
-      <h2 id="budget">3.2 Job Budget</h2>
-      <p><span class="path">Jobs ▸ (open job) ▸ Budget</span></p>
-      <ol class="steps">
-        <li>Open the approved job and go to its <strong>Budget</strong>.</li>
-        <li>Add a <strong>budget line per cost / expense category</strong> with its budgeted amount (and currency /
-            rate). This is the ceiling every future purchase order is checked against.</li>
-        <li><strong>Submit the Budget for approval.</strong> Approving the budget is what lets you build the BOM.</li>
-      </ol>
-      <div class="note warn"><span class="lbl">Changing an item later? Start from the budget</span>
-        To add, remove or change a material after the cycle has begun, do <em>not</em> edit the PR or PO directly.
-        Go back and <strong>revise the Budget</strong> first (revise → re-approve), then update the
-        <strong>BOM</strong>, and only then the procurement documents — so budget, BOM and purchases stay in step.
-      </div>
-
-      <h2 id="bom">3.3 Bill of Materials (BOM)</h2>
-      <p><span class="path">BOM ▸ Bill of Materials</span></p>
-      <ol class="steps">
-        <li>Create a <strong>BOM</strong> for the approved job. Its sections and items are scoped to the job's <strong>Job Type</strong>.</li>
-        <li>Add the materials and quantities the job needs — the BOM can be generated from the approved budget.</li>
-        <li><strong>Submit the BOM for approval.</strong> Once <span class="chip c-appr">Approved</span>, procurement opens up.</li>
-      </ol>
-
-      <h3 style="margin-top:34px;">Procurement — PR → PO → GRN</h3>
-      <div class="cards">
-        <div class="card"><h4>Purchase Requisition</h4><p>“We need these items.” Raised for the job against its approved BOM / budget.</p></div>
-        <div class="card"><h4>Purchase Order</h4><p>“Ordered from this supplier.” Sent to the vendor after approval.</p></div>
-        <div class="card"><h4>Goods Receipt (GRN)</h4><p>“Received into stock.” Records what actually arrived against the PO.</p></div>
-      </div>
-
-      <h2 id="pr">3.4 Purchase Requisition (PR)</h2>
-      <p><span class="path">Procurement ▸ Purchase Requests</span></p>
-      <ol class="steps">
-        <li>Open <strong>Purchase Requests</strong> → <strong>+ New PR</strong>.</li>
-        <li>Select the <strong>Job</strong> the requisition is for, and fill the header (required date, priority).</li>
-        <li>On the <strong>Lines</strong> tab, add each item: pick the <strong>Item</strong>, enter <strong>Quantity</strong>, UOM and the <strong>budget/expense category</strong>.</li>
-        <li>Save as <span class="chip c-draft">Draft</span>, then click <strong>Submit for Approval</strong>.</li>
-        <li>Once fully <span class="chip c-appr">Approved</span>, the procurement team is notified and can raise a PO from it.</li>
-      </ol>
-
-      <h2 id="po">3.5 Purchase Order (PO)</h2>
-      <p><span class="path">Procurement ▸ Purchase Orders</span></p>
-      <ol class="steps">
-        <li>Open <strong>Purchase Orders</strong> → <strong>+ New PO</strong> (or create one directly from an approved PR).</li>
-        <li>Header: choose the <strong>Supplier</strong>, <strong>Currency</strong> (exchange rate auto-fills), <strong>Payment&nbsp;Terms</strong>, <strong>Delivery Terms</strong> and the <strong>Job</strong>.</li>
-        <li>On <strong>Lines</strong>, add items with <strong>Ordered Qty</strong> and <strong>Unit Price</strong>. Totals (Subtotal, VAT, Discount, Total) calculate automatically.</li>
-        <li>Add <strong>Terms &amp; Conditions</strong> and any <strong>annexures</strong> if your format uses them.</li>
-        <li><strong>Submit for Approval</strong>. Approval checks the <strong>budget</strong> for the job/category and may block or require an override.</li>
-        <li>When <span class="chip c-appr">Approved</span>, <strong>Print</strong> the PO (see §7) and send it to the supplier.</li>
-      </ol>
-      <div class="note warn"><span class="lbl">POs are linked to the budget header — spend is controlled</span>
-        Every PO line is tied to the job's <strong>budget header</strong> (expense category). On submit, the
-        system totals all committed POs for that category and <strong>blocks the PO if it would exceed the
-        approved budget</strong> — so costing stays under control and the budget cannot overflow. Only an
-        authorised approver can override with the <strong>budget password</strong> (§4), and the reason is logged.
-      </div>
-      <div class="note info"><span class="lbl">Revisions</span>
-        Need to change an approved PO? Use <strong>Revise</strong>. This creates a new revision
-        (Rev.1, Rev.2 …) that goes through approval again, keeping a full history.
-      </div>
-
-      <h2 id="grn">3.6 Goods Receipt Note (GRN)</h2>
-      <p><span class="path">Procurement ▸ GRN</span></p>
-      <ol class="steps">
-        <li>Open <strong>GRN</strong> → <strong>+ New GRN</strong> and select the <strong>Purchase Order</strong> being received.</li>
-        <li>The PO lines load. Enter the <strong>Received Quantity</strong> for each (partial receipts are allowed — the balance stays open on the PO).</li>
-        <li>Record delivery note / invoice references and the receiving store/location.</li>
-        <li>Save and <strong>Submit</strong>. On approval, stock for stockable items is <strong>increased</strong> and the PO's received quantities update.</li>
-      </ol>
-
-      <h2 id="srv">3.7 Service Receipt &amp; Free-Issue GRN</h2>
-      <ul class="plain">
-        <li><strong>Service Receipt (SRV)</strong> — confirms that a <em>service</em> on a PO was delivered (no stock movement). <span class="path">Procurement ▸ Service Receipt</span></li>
-        <li><strong>Free-Issue GRN</strong> — receives material provided free by the customer/principal for a job, tracked separately from purchased stock. <span class="path">Procurement ▸ Free-Issue GRN</span></li>
-      </ul>
-
-      <h2 id="procextra">3.8 More procurement screens</h2>
-      <p>Beyond the core PR → PO → GRN flow, these screens handle the rest of the buying cycle:</p>
+      <h3>The job page</h3>
       <div class="tbl-wrap"><table>
-        <tr><th>Screen</th><th>Use it to…</th></tr>
-        <tr><td><strong>Supplier Invoice</strong></td><td>Record the supplier's invoice against received GRNs, ready for a payment voucher.</td></tr>
-        <tr><td><strong>Return to Vendor (RTV)</strong></td><td>Send received material back to the supplier (damaged, wrong or excess) and adjust stock.</td></tr>
-        <tr><td><strong>GRN Unregistration</strong></td><td>Reverse a posted GRN when a receipt was recorded in error.</td></tr>
-        <tr><td><strong>Subcontract</strong></td><td>Track work / material issued to a subcontractor and received back.</td></tr>
-        <tr><td><strong>Price Analysis</strong></td><td>Compare supplier quotes and prices to support the purchase decision.</td></tr>
+        <tr><th>Tab</th><th>What it holds</th></tr>
+        <tr><td><strong>Overview</strong></td><td>Summary, figures and activity timeline.</td></tr>
+        <tr><td><strong>Expenses</strong></td><td>Direct expenses booked to the job under a header; approved ones count as actual cost.</td></tr>
+        <tr><td><strong>Engineers</strong></td><td>People assigned to the job.</td></tr>
+        <tr><td><strong>Budget</strong></td><td>Budget per header, actual and variance (3.2).</td></tr>
+        <tr><td><strong>Finance</strong></td><td>Order value, invoicing and payment position.</td></tr>
+        <tr><td><strong>Terms · Documents · Meta</strong></td><td>Payment / warranty / delivery terms; attached files (LPO, drawings); bay, category, quality level and unit count.</td></tr>
+        <tr><td><strong>Additional Jobs</strong></td><td>Additional jobs raised under this job.</td></tr>
+        <tr><td><strong>Approval · History</strong></td><td>Approval trail; every change, freeze, cancel and revision.</td></tr>
       </table></div>
 
-      <h2 id="jobtrack">3.9 Tracking a job — Overview, Analysis &amp; MOM</h2>
-      <p>Once a job is running, these screens show where it stands. <span class="path">Jobs ▸ …</span></p>
+      <h3>Closing a job — Complete, Freeze, Cancel, Revise</h3>
+      <p>A <strong>Completed</strong>, <strong>Freezed</strong> or <strong>Cancelled</strong> job is closed: no new PR, PO, GRN, issue, invoice, manhour,
+        budget change or BOM change can be made for it. Completing or cancelling asks for a reason and your password. <strong>Revise</strong> (reason and password) reopens it.</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Before you can…</th><th>The system requires</th></tr>
+        <tr><td>Complete or cancel</td><td>No draft issue notes, draft issue returns or draft GRNs left on the job.</td></tr>
+        <tr><td>Complete</td><td>No open PO (all received, closed or cancelled), no open PR, no draft invoice, no open MOM task, additional jobs completed or cancelled,
+            total invoiced at least 99% of the order value, and total received at least 99% of total invoiced.</td></tr>
+        <tr><td>Cancel</td><td>No open PO or PR, no active invoice or receipt voucher on the job or its additional jobs, and its additional jobs cancelled.</td></tr>
+      </table></div>
+      <div class="note warn"><span class="lbl">What the system stops — job</span>
+        <ul class="plain">
+          <li>The <strong>job type</strong> cannot be changed after saving — the job number is built from it.</li>
+          <li>The <strong>currency</strong> cannot be changed once the job has an order value, advance or documents in it.</li>
+          <li>On any PR, PO, GRN, issue or invoice, the job number cannot be changed while the document has lines — remove the lines first.</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.2 BUDGET ── -->
+      <h2 id="budget">3.2 Job Budget</h2>
+      <p><span class="path">Job ▸ Budget tab</span></p>
+      <h3>What the budget is</h3>
+      <p>The budget is the approved limit of spending for the job, split into <strong>budget headers</strong> — cost categories such as Steel Materials,
+        Electrical Materials, Manhours – Mechanical, Manhours – Electrical, Blasting &amp; Paint, Sub Contract, Transportation &amp; Logistics.
+        Every cost that reaches the job is booked under a header, and the budget tab compares each header's budget with its actual cost.</p>
+      <h3>Budget lines and budget items</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th></th><th>Budget line (header amount)</th><th>Budget items (optional)</th></tr>
+        <tr><td><strong>What</strong></td><td>One amount per header, in a currency (job currency by default)</td><td>Planned items under a header with quantity, unit and optional price</td></tr>
+        <tr><td><strong>Example</strong></td><td>Steel Materials 90,000</td><td>MS Plate 12 mm — 6 Nos; RHS 200x100 — 48 Mtr</td></tr>
+        <tr><td><strong>Used for</strong></td><td>The money limit the PO and manhour checks use</td><td>Planning and history of what was intended; can be imported from Excel</td></tr>
+      </table></div>
+
+      <h3>Enter, approve and revise — step by step</h3>
+      <ol class="steps">
+        <li>The job must be <span class="chip c-appr">Approved</span> and have an <strong>Order Value</strong>. Until then the Budget tab is read-only.</li>
+        <li>Add a line per header with its amount. Lines in a foreign currency are converted, so the total is in base currency.</li>
+        <li>Click <strong>Approve</strong>. Give a <strong>reason</strong> and your <strong>budget password</strong>. You need the Approve right on Jobs.
+            The revision becomes <span class="chip c-appr">🔒 Approved</span> and read-only, and the job stage moves on.</li>
+        <li>To change it, click <strong>Revise</strong> (reason and budget password). A new revision (Rev 1, Rev 2…) is opened as a copy for editing.
+            <strong>The approved revision stays in force</strong> for every check until the new one is approved.</li>
+      </ol>
+      <div class="note info"><span class="lbl">Budget password</span>
+        The budget password is separate from your login password. It can be set for a role (by an administrator) or for yourself on the Budget page.
+        If you have a personal one, that is the one asked for.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — budget</span>
+        <ul class="plain">
+          <li><strong>Total budget above the order value</strong> — refused, with both figures shown in base currency. Example: order value 200,000, lines
+              already 180,000, new line 25,000 → 205,000 &gt; 200,000, refused.</li>
+          <li>Editing or deleting a line of an approved revision — revise first.</li>
+          <li>A budget item's quantity below what is already on PRs, POs or GRNs for that item, and swapping the item on a line that is already committed.</li>
+          <li>Any budget change on a closed job.</li>
+        </ul>
+      </div>
+
+      <h3>How "Actual" is counted</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Source</th><th>Counted when</th><th>Amount and header</th></tr>
+        <tr><td>Purchase order</td><td>PO is past Draft and not Cancelled or Rejected</td><td>Ordered qty × unit price, <strong>before tax</strong>, in base currency at the PO rate, under the PO's budget header. Customer (costing) jobs only.</td></tr>
+        <tr><td>Manhours</td><td>Batch approved</td><td>Normal hours × rate + overtime hours × OT rate, under Manhours – Mechanical or – Electrical</td></tr>
+        <tr><td>Job expenses</td><td>Expense approved</td><td>The expense amount in base currency, under its header</td></tr>
+        <tr><td>Price revaluation</td><td>A received PO line's price is amended</td><td>The difference charged or credited to the job (7.7)</td></tr>
+      </table></div>
+      <p><strong>Variance</strong> = budget − actual, shown in red when overspent. The <strong>Job Overview</strong> budget table also splits actual into
+        PO amount, store issues charged to the job and issue returns per header (3.11).</p>
+      <div class="note tip"><span class="lbl">Tax is never job cost</span>
+        GST / VAT is collected from the customer, so all budget and cost figures are before tax. What the supplier is paid (payables, payment vouchers) includes tax.
+      </div>
+
+      <!-- ── 3.3 BOM ── -->
+      <h2 id="bom">3.3 Bill of Materials (BOM)</h2>
+      <p><span class="path">Procurement ▸ BOM</span></p>
+      <h3>What a BOM is</h3>
+      <p>The BOM is the list of materials, with quantities, that a job needs. Each job has <strong>one BOM</strong>. Its lines are grouped in
+        <strong>sections</strong> that belong to the job type (for example Steel Materials, Electrical Materials, Pipes &amp; Fittings). The BOM is what the buyers and the store work from:
+        nothing can be requested for purchase that is not on the approved BOM.</p>
+      <h3>Build and approve — step by step</h3>
+      <ol class="steps">
+        <li><strong>+ New BOM</strong> → choose the job. A second BOM for the same job is refused.</li>
+        <li>Add lines: <strong>Section</strong>, <strong>Item</strong>, <strong>Unit</strong>, <strong>Quantity</strong> (more than zero), remarks, and whether a substitute item is allowed.
+            Or <strong>Import</strong> from Excel — sections are matched to the job type, and the same item in the same section is added together.
+            <strong>Copy</strong> starts a BOM from another job's BOM.</li>
+        <li>Submit for approval. When <span class="chip c-appr">Approved</span>, its lines can be imported into PRs and issue requests.</li>
+        <li>To change an approved BOM, <strong>Revise</strong> it (reason and password). It returns to Draft and must be approved again; lines already requested keep their links.</li>
+      </ol>
+      <div class="tbl-wrap"><table>
+        <tr><th>BOM line column</th><th>Meaning</th></tr>
+        <tr><td><strong>Requested Qty</strong></td><td>What the job needs</td></tr>
+        <tr><td><strong>PR Qty / PO Qty</strong></td><td>How much is already on purchase requests and orders</td></tr>
+        <tr><td><strong>Received Qty</strong></td><td>How much has arrived on GRNs</td></tr>
+        <tr><td><strong>Status</strong></td><td>Pending, Partially Received or Fully Received — recalculated whenever a quantity changes</td></tr>
+      </table></div>
+      <div class="note warn"><span class="lbl">What the system stops — BOM</span>
+        <ul class="plain">
+          <li>Editing or deleting lines on an approved BOM — revise it first.</li>
+          <li>Deleting a line that already has a PR, a PO or goods received; changing the item on such a line; deleting a BOM with PRs or POs raised from it.</li>
+          <li>Changing a line's unit after a PR or issue request uses it.</li>
+          <li>Approving a BOM with no lines.</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.4 PR ── -->
+      <h2 id="pr">3.4 Purchase Request (PR)</h2>
+      <p><span class="path">Procurement ▸ Purchase Request</span></p>
+      <p>A PR says "this job needs these items bought". It is the link between the BOM (what is needed) and the PO (what is ordered).</p>
+      <ol class="steps">
+        <li><strong>+ New PR</strong> → choose the <strong>Job</strong>, priority and notes. For an In-House job only users with the in-house procurement roles can create a PR.</li>
+        <li>On <strong>Lines</strong>, click <strong>📦 Import from BOM</strong>. The list shows every line of the job's approved BOM that still has quantity open,
+            with the open quantity filled in. Tick the lines, adjust quantities, import.</li>
+        <li>Edit a line's quantity or required date if needed. The unit and price come from the BOM line.</li>
+        <li>Submit for approval. When <span class="chip c-appr">Approved</span>, procurement gets a task and the PR appears on <strong>PRs Pending PO</strong>.</li>
+      </ol>
+      <div class="note info"><span class="lbl">Example — BOM balance</span>
+        BOM line: MS Plate 12 mm, 10 Nos. PR-0101 already requests 6. The import offers 4. Typing 5 is refused:
+        "PR quantity (5) exceeds BOM balance (4)". If PR-0101 is rejected or its line cancelled, its 6 go back to the BOM and can be requested again.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — PR</span>
+        <ul class="plain">
+          <li>A BOM line of another job; a different item on a BOM line that does not allow substitutes.</li>
+          <li>Reducing a PR line below what is already ordered on POs — close or amend the PO lines first.</li>
+          <li>Editing a Cancelled or Closed PR line — its quantity has already gone back to the BOM.</li>
+          <li>Adding or editing lines once the PR is past Draft.</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.5 PO ── -->
+      <h2 id="po">3.5 Purchase Order (PO)</h2>
+      <p><span class="path">Procurement ▸ Purchase Order</span></p>
+      <p>The PO is the order to the supplier, and for a customer job it is also the moment the cost is <strong>committed</strong> to the job.</p>
+      <h3>Create a PO — step by step</h3>
+      <ol class="steps">
+        <li><strong>+ New PO</strong>. Header (all required): <strong>Supplier</strong>, <strong>Job</strong>, <strong>Currency</strong> (rate fills in), <strong>Payment Terms</strong>
+            and <strong>Budget Category</strong> (the budget header this PO is charged to). Delivery terms, quote reference and quote date, expected delivery date.</li>
+        <li>On <strong>Lines</strong>, click <strong>📋 Import from PR</strong>. It lists open lines of the job's approved PRs. Choose lines and quantities, enter the
+            <strong>Unit Price</strong> (up to 4 decimals). The last purchase price of each item is one click away.</li>
+        <li>Discount, tax, terms and annexures as needed. Totals calculate automatically.</li>
+        <li>Submit for approval.</li>
+      </ol>
+      <h3>The budget check on a PO</h3>
+      <p>Two checks run, both in base currency and before tax:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>When</th><th>Check</th></tr>
+        <tr><td>Saving a PO line (customer jobs)</td><td>The job must have an <strong>approved budget line for the PO's budget category</strong>. The screen also warns if the line takes the category over its remaining budget.</td></tr>
+        <tr><td>Submit and approve</td><td>All the job's other POs past Draft (not cancelled or rejected) + this PO must stay within the job's <strong>total approved budget</strong>, plus any tolerance percent set by the administrator.</td></tr>
+      </table></div>
+      <div class="note info"><span class="lbl">Worked example</span>
+        Job budget (latest approved revision): Steel 90,000 + Electrical 40,000 + Transport 20,000 = <strong>150,000</strong>. Approved POs so far: 120,000.
+        New PO: 35,000. 120,000 + 35,000 = 155,000 → <strong>over by 5,000</strong>. The submit is stopped with the figures shown.
+        To continue, the person submitting or approving must type an <strong>override reason</strong>; it is saved in the approval history as a budget override.
+        With a 5% tolerance the limit would be 157,500 and the PO would pass. A job with no approved budget cannot have a PO approved at all — no override.
+      </div>
+      <h3>After approval — amend, revise, close</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Action</th><th>Use it to</th><th>Rules</th></tr>
+        <tr><td><strong>Amend line</strong></td><td>Reduce the ordered quantity or correct the price on an Approved, Partial or Received PO</td><td>Reason and password. Quantity can only go down, never below what was received. If the new PO total goes above the approved amount (plus the re-approval tolerance), use Revise instead.</td></tr>
+        <tr><td><strong>Revise PO</strong></td><td>Any bigger change</td><td>Opens a new revision that goes through approval again; history kept.</td></tr>
+        <tr><td><strong>Close line</strong></td><td>Stop further receipts on a line (e.g. supplier short-shipped)</td><td>Not while the PO is Draft.</td></tr>
+        <tr><td><strong>Cancel line</strong></td><td>Remove a line nothing was received on</td><td>A line with goods received cannot be cancelled — use Return to Vendor.</td></tr>
+        <tr><td><strong>Hold</strong></td><td>Stop receipts for a while</td><td>No GRN or service receipt can be made while the PO is on hold.</td></tr>
+      </table></div>
+      <div class="note tip"><span class="lbl">Price changes after receipt</span>
+        If the price of a line that was already received is amended, the system <strong>revalues</strong> the received stock to the new price, and charges or
+        credits the job for any part already issued. Each revaluation is listed on <span class="path">Inventory ▸ Stock Revaluations</span>.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — PO</span>
+        <ul class="plain">
+          <li>An unapproved supplier (when that company setting is on); a missing job, currency, payment terms or budget category.</li>
+          <li>An expected delivery date earlier than the PO date.</li>
+          <li>A PO line above the PR balance; a PR line of another job; a unit different from the PR line.</li>
+          <li>A price warning (not a block) when the price is far from the item's last prices — a warning level and a critical level are set by the administrator.</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.6 GRN ── -->
+      <h2 id="grn">3.6 Goods Receipt Note (GRN)</h2>
+      <p><span class="path">Procurement ▸ GRN</span></p>
+      <p>The GRN records what actually arrived against a PO. Receiving it is what puts material into stock.</p>
+      <ol class="steps">
+        <li><strong>+ New GRN</strong> → choose the <strong>PO</strong> (the job and supplier follow). Enter the supplier's delivery note, <strong>Invoice No</strong> and <strong>Invoice Date</strong>.</li>
+        <li>Load the PO lines and enter the <strong>Received Qty</strong> per line. Partial receipts are fine; the rest stays open on the PO.</li>
+        <li>Where quality inspection is used, record the <strong>accepted</strong> quantity. Only accepted quantity goes into stock.</li>
+        <li><strong>Receive</strong> the GRN. Stock and the PO / BOM received quantities update at once.</li>
+      </ol>
+      <div class="tbl-wrap"><table>
+        <tr><th>On receive</th><th>What happens</th></tr>
+        <tr><td>Stock item, PO for a customer job</td><td>Into that job's <strong>job stock</strong></td></tr>
+        <tr><td>Stock item, PO for an In-House job</td><td>Into <strong>store stock</strong>, held under that in-house job</td></tr>
+        <tr><td>Quantity and cost</td><td>Converted to the base unit; cost = PO line price ÷ conversion factor × PO exchange rate, in base currency. Each GRN line becomes a FIFO batch.</td></tr>
+        <tr><td>Service-type line</td><td>No stock. A <strong>service receipt</strong> is created automatically for it.</td></tr>
+        <tr><td>Stock receipt</td><td>An Inventory GRN (stock receipt) record is created for the stock lines.</td></tr>
+      </table></div>
+      <div class="note warn"><span class="lbl">What the system stops — GRN</span>
+        <ul class="plain">
+          <li>A GRN on a PO that is on hold, closed or cancelled.</li>
+          <li>Receiving more than the PO line has open ("Maximum allowed: …").</li>
+          <li><strong>Price is locked to the PO line.</strong> If the supplier's invoice price differs, amend the PO line first.</li>
+          <li><strong>Invoice Date</strong> is required whenever an Invoice No is entered.</li>
+          <li>Receiving a GRN with no lines, or a line in a unit without conversion.</li>
+          <li>Cancel needs a reason and your password, and only a Draft or Received GRN can be cancelled.</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.7 SRV / FREE ISSUE ── -->
+      <h2 id="srv">3.7 Service Receipt and Free Issue GRN</h2>
+      <h3>Service Receipt (SRV)</h3>
+      <p><span class="path">Procurement ▸ Service Receipts</span> — confirms that ordered work was done: galvanising, testing, subcontract labour.
+        It moves no stock. Choose a PO whose budget category is a <strong>subcontract</strong> category, enter each line's description and completed quantity, and confirm.</p>
+      <div class="note warn"><span class="lbl">What the system stops — SRV</span>
+        Confirming more than the PO line still has open; a PO that is on hold, closed or cancelled; a PO that is not in a subcontract category.
+        A service receipt made automatically by a GRN cannot be changed on its own — cancel the GRN instead.
+      </div>
+      <h3>Free Issue GRN</h3>
+      <p><span class="path">Procurement ▸ Free Issue GRN</span> — records material the customer supplies free for a job. Enter the job, received by,
+        delivered by, a brief and a detailed description, and the lines (description and quantity; lines can be imported from Excel). It is a record for the job:
+        it adds <strong>no stock and no cost</strong>. It can be revised; earlier revisions are kept.</p>
+
+      <!-- ── 3.8 RTV / UNREG ── -->
+      <h2 id="returns">3.8 Return to Vendor and GRN Unregistration</h2>
+      <div class="tbl-wrap"><table>
+        <tr><th></th><th>Return to Vendor (RTV)</th><th>GRN Unregistration</th></tr>
+        <tr><td><strong>Use it when</strong></td><td>Goods received are sent back (damaged, wrong, excess)</td><td>A GRN was entered by mistake and nothing has happened to the goods since</td></tr>
+        <tr><td><strong>How</strong></td><td>New RTV → choose the GRN → enter return quantity per line → <strong>Post</strong> with reason and password</td><td>Choose the GRN, preview the effect, unregister</td></tr>
+        <tr><td><strong>Effect</strong></td><td>Stock goes out of the same pool it came into; a line received without stock returns without stock</td><td>The receipt is reversed: stock out, PO and BOM received quantities back</td></tr>
+        <tr><td><strong>Blocked when</strong></td><td>Returning in a unit other than the GRN line's; not enough stock left in that pool</td><td>The GRN is not Received; a supplier invoice is recorded on it; stock would go negative; its items were already issued (use RTV or an adjustment)</td></tr>
+      </table></div>
+
+      <!-- ── 3.9 SUPPLIER INVOICE ── -->
+      <h2 id="supinv">3.9 Supplier Invoice</h2>
+      <p><span class="path">Procurement ▸ Supplier Invoices</span></p>
+      <p>Records the supplier's bill against what was actually received, so that only received goods and confirmed services are paid.</p>
+      <ol class="steps">
+        <li>New invoice → supplier, invoice number and date.</li>
+        <li>Add lines from the supplier's <strong>received GRNs</strong> and <strong>confirmed service receipts</strong>: quantity, unit price, tax percent. Line total and tax calculate.</li>
+        <li><strong>Submit</strong> → <strong>Approve</strong> → <strong>Post</strong>. A submitted invoice can be sent back to Draft.</li>
+      </ol>
+      <p>On <strong>Post</strong>, the GRNs and service receipts used are marked <strong>Invoiced</strong>. An approved supplier invoice can then be paid by a payment
+        voucher (5.4) and appears on Payables. A GRN with an invoice recorded can no longer be unregistered.</p>
+
+      <!-- ── 3.10 SUBCONTRACTS ── -->
+      <h2 id="subcon">3.10 Subcontracts</h2>
+      <p><span class="path">Procurement ▸ Subcontracts</span> — tracks work given to a vendor against an approved PO.</p>
+      <ul class="plain">
+        <li><strong>Type</strong>: <em>Material Out</em> (you send material to the vendor, who returns a finished item) or <em>Service Only</em>.</li>
+        <li>Enter the output item and quantity (more than zero) and, for Material Out, the <strong>components</strong> sent. An order with no components cannot be approved.</li>
+        <li>Status runs Draft → Approved → In Progress → Closed. Receipts can be made only on an Approved or In Progress order; <strong>posting</strong> a receipt brings the output item into stock.
+            An order with no posted receipt cannot be closed.</li>
+      </ul>
+
+      <!-- ── 3.11 TRACKING ── -->
+      <h2 id="jobtrack">3.11 Tracking a job and the worklists</h2>
       <div class="tbl-wrap"><table>
         <tr><th>Screen</th><th>What it shows</th></tr>
-        <tr><td><strong>Job Overview</strong></td><td>A single dashboard for a job — budget vs committed vs actual, plus its POs, GRNs, invoices, manhours and stock at a glance, with quick-print of documents.</td></tr>
-        <tr><td><strong>Job Analysis</strong></td><td>Cost analysis by category — <strong>budget, committed, spent and variance</strong> — to see the job's financial position.</td></tr>
-        <tr><td><strong>Job MOM</strong></td><td>Minutes-of-Meeting log for the job — record decisions, action points and owners against the project.</td></tr>
+        <tr><td><strong>Job Overview</strong></td><td>One page per job: budget vs actual per header (PO, issues, returns), POs, GRNs, invoices, manhours and stock. Completed and cancelled jobs are hidden unless you choose them.</td></tr>
+        <tr><td><strong>Job Analysis</strong></td><td>Jobs compared side by side — per job, by job type, by customer and by status — with filters for type, job, status and dates.</td></tr>
+        <tr><td><strong>Job MOM</strong></td><td>Minutes of meetings for a job, with action points and owners. Open MOM tasks stop a job from being completed.</td></tr>
+        <tr><td><strong>PRs Pending PO</strong></td><td>Approved PR lines not yet fully ordered — the buyer's to-do list.</td></tr>
+        <tr><td><strong>POs Pending GRN</strong></td><td>Approved PO lines not yet fully received — for chasing suppliers.</td></tr>
+        <tr><td><strong>PR &amp; PO Approvals</strong></td><td>PRs and POs waiting for approval, in one place.</td></tr>
+        <tr><td><strong>Procurement Analytics</strong></td><td>Charts of purchasing by period, supplier and job.</td></tr>
       </table></div>
 
       <!-- ══ 4. APPROVALS ══ -->
       <h1 id="approvals">Approvals</h1>
-      <p class="lead">Approval is the same across every document. When you submit, the system routes it
-        through the approval <strong>policy</strong> that matches the document and its amount.</p>
+      <p class="lead">Every document that needs approval goes through the same engine. When you submit, the system picks the matching
+        <strong>approval policy</strong>, and the policy's <strong>levels</strong> decide who approves and in what order.</p>
 
-      <h3>Submitting</h3>
-      <p>On a <span class="chip c-draft">Draft</span> document, click <strong>Submit for Approval</strong>. The
-        status becomes <span class="chip c-pend">Pending</span> at Level 1 and the assigned approver is notified.</p>
+      <h3>Which documents go through approval</h3>
+      <p>Job, BOM, Purchase Request, Purchase Order, Service Receipt, Issue Request, Issue Return, Stock Transfer, Stock Adjustment, Manhour Upload,
+        Tax Invoice, Receipt Voucher, Payment Voucher, Credit Note and Debit Note. (The job budget is approved separately with the budget password, 3.2.)</p>
 
-      <h3>Acting on a document (approvers)</h3>
-      <p>Open the document's <strong>Approval</strong> tab, or find it under <span class="path">Approvals ▸ My Approvals</span>. Choose an action and add <strong>remarks</strong>:</p>
+      <h3>How a policy is chosen</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Policy field</th><th>Effect</th></tr>
+        <tr><td><strong>Module</strong></td><td>The document type the policy is for.</td></tr>
+        <tr><td><strong>Amount From / To</strong></td><td>For Job (order value), PO and Invoice the amount decides the policy. The amount is converted to base currency first.</td></tr>
+        <tr><td><strong>Job Type</strong></td><td>A PO policy can be for one job type only — for example In-House POs get their own levels. A policy for the job's type is chosen before a general one.</td></tr>
+        <tr><td><strong>Levels</strong></td><td>Level 1, 2, 3… Each level names its approver: a <strong>role</strong>, a <strong>user</strong>, or <strong>anyone</strong>.</td></tr>
+        <tr><td><strong>Allow self-approval</strong></td><td>Whether the submitter may approve their own document at that level.</td></tr>
+        <tr><td><strong>No skip</strong></td><td>A senior approver cannot jump over this level; it must be approved by its own approver.</td></tr>
+      </table></div>
+      <div class="note warn"><span class="lbl">No policy, no submit</span>
+        If no active policy covers the document (for example a PO of 2,000,000 when the highest band ends at 1,000,000), submitting is refused with
+        "No approval policy covers amount …". The administrator must add or widen a policy.
+      </div>
+
+      <h3>Worked example — routing a PO</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Policy</th><th>Amount (base)</th><th>Level 1</th><th>Level 2</th><th>Level 3</th></tr>
+        <tr><td>PO – small</td><td>0 – 50,000</td><td>Procurement Manager</td><td>—</td><td>—</td></tr>
+        <tr><td>PO – large</td><td>50,000.01 and above</td><td>Procurement Manager</td><td>Finance Manager</td><td>General Manager</td></tr>
+      </table></div>
+      <p>A PO of USD 20,000 at rate 3.6725 = 73,450 in base currency, so <em>PO – large</em> applies and it shows <span class="chip c-pend">Pending Level 1</span>.
+        If the Finance Manager submits it, level 1 is approved automatically (a senior submitter clears the levels below their own, unless a level is marked
+        No skip), and it waits at level 2 for someone else — unless self-approval is allowed there.</p>
+
+      <h3>Acting on a document</h3>
+      <p>Open it from <span class="path">My Approvals</span>, from the bell, or from its own Approval tab. Choose an action and add remarks:</p>
       <div class="tbl-wrap"><table>
         <tr><th>Action</th><th>Effect</th></tr>
-        <tr><td><strong>Approve</strong></td><td>Moves to the next level, or marks the document <span class="chip c-appr">Approved/Confirmed</span> at the final level. <em>Requires your login password.</em></td></tr>
-        <tr><td><strong>Send Back</strong></td><td>Returns the document to the previous level (or to the submitter as a draft) for correction — <span class="chip c-back">Sent Back</span>.</td></tr>
-        <tr><td><strong>Reject</strong></td><td>Declines the document — <span class="chip c-rej">Rejected</span>. It cannot proceed.</td></tr>
-        <tr><td><strong>Cancel</strong></td><td>Withdraws the document (submitter) — <span class="chip c-canc">Cancelled</span>.</td></tr>
+        <tr><td><strong>Approve</strong></td><td>Goes to the next level, or becomes <span class="chip c-appr">Approved</span> (Confirmed for invoices and service receipts) at the last level. <strong>Needs your login password.</strong>
+            The final approval triggers the document's effect — e.g. an adjustment is posted, a transfer is executed, manhours are costed.</td></tr>
+        <tr><td><strong>Send Back</strong></td><td>Returns it to the submitter as Draft. When resubmitted, approval starts again at level 1.</td></tr>
+        <tr><td><strong>Reject</strong></td><td>Refuses it; it goes no further.</td></tr>
+        <tr><td><strong>Cancel</strong></td><td>The submitter withdraws the request.</td></tr>
       </table></div>
-      <div class="note tip"><span class="lbl">Delegates</span>
-        Going on leave? An administrator can set a <strong>delegate</strong> for a date range, so your
-        pending approvals route to a colleague automatically. The trail records who acted and on whose behalf.
+      <div class="note info"><span class="lbl">Budget override on approval</span>
+        When a PO (or a manhour batch) would go over budget, the approve step stops and shows the figures. The approver can continue only by typing an
+        <strong>override reason</strong>, saved in the history as "[BUDGET OVERRIDE]".
       </div>
-      <div class="note info"><span class="lbl">Budget override</span>
-        If a PO would exceed the job's budget for an expense category, approval is blocked. An authorised
-        approver can enter the <strong>budget password</strong> to override, and the reason is logged.
+      <div class="note tip"><span class="lbl">Delegates</span>
+        Going on leave? A delegate can be set for a level and a date range; documents at that level can then be approved by the delegate, and the history
+        records on whose behalf. Administrators see every open approval on <span class="path">Settings ▸ All Approvals</span>.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — approvals</span>
+        A second submit while one is open; approving at a level your role does not cover; self-approval where it is not allowed.
       </div>
 
       <!-- ══ 5. FINANCE ══ -->
       <h1>Finance</h1>
-      <p class="lead">Bill customers, record money received and paid, and issue credit or debit notes —
-        all sharing the same create → approve → print rhythm.</p>
+      <p class="lead">Bill the customer, deliver, collect, pay suppliers, and correct with credit and debit notes. Vouchers are approved first
+        and then <strong>allocated</strong> to invoices; the allocation is what reduces an invoice's balance.</p>
 
       <h2 id="invoice">5.1 Tax Invoice</h2>
       <p><span class="path">Finance ▸ Invoices</span></p>
       <ol class="steps">
-        <li>Open <strong>Invoices</strong> → <strong>+ New Invoice</strong>.</li>
-        <li>Select the <strong>Customer</strong> (billing address, contact and currency pre-fill), the <strong>Job</strong>, and the <strong>LPO / PO No</strong>.</li>
-        <li>On <strong>Lines</strong>, add each line: description, quantity, unit price and <strong>VAT %</strong>. Sub-total, VAT and Total calculate automatically; the amount is also shown <strong>in words</strong>.</li>
-        <li>Add any <strong>Notes / Remarks</strong> and save as <span class="chip c-draft">Draft</span>.</li>
-        <li><strong>Submit for Approval</strong>. Once <span class="chip c-appr">Confirmed</span>, <strong>Print</strong> the tax invoice (§7).</li>
+        <li><strong>+ New Invoice</strong> → <strong>Job</strong> (required) and customer; billing address, contact and currency fill in. LPO / PO number.</li>
+        <li>Lines: description, quantity, unit, unit price and tax percent (the company's default rate is filled in). Subtotal, tax and total calculate, with the amount in words.</li>
+        <li>Submit. The invoice policy is chosen by amount. When approved, the invoice is <span class="chip c-appr">Confirmed</span>; print it (9).</li>
       </ol>
-      <div class="note info"><span class="lbl">Editing after approval</span>
-        A confirmed invoice is locked. Use <strong>Revise</strong> to make a corrected revision (requires a reason
-        and, if configured, a password), which re-enters approval.
+      <div class="note warn"><span class="lbl">What the system stops — invoice</span>
+        <ul class="plain">
+          <li>Approving an invoice for a customer on <strong>credit hold</strong> (2.1).</li>
+          <li>An invoice on a closed job; on a costing job without an approved budget.</li>
+          <li>Editing a confirmed invoice. <strong>Revise</strong> it instead (reason and password); the revision goes through approval again. Only a Draft invoice can be cancelled.</li>
+        </ul>
       </div>
+      <p>A confirmed invoice counts as <em>invoiced</em> on the job; together with receipts it decides whether the job can be completed (99% rules in 3.1).</p>
 
-      <h2 id="receipt">5.2 Receipt Voucher (money in)</h2>
+      <h2 id="delivery">5.2 Delivery Notes</h2>
+      <p><span class="path">Finance ▸ Delivery Notes</span> — the document that goes with the goods. Choose the job and pick lines from its invoices;
+        the address fills from the customer. Entering a delivered quantity updates the job's delivered units. Delivery notes do not move stock.</p>
+
+      <h2 id="receipt">5.3 Receipt Voucher (money in)</h2>
       <p><span class="path">Finance ▸ Receipt Vouchers</span></p>
       <ol class="steps">
-        <li>Open <strong>Receipt Vouchers</strong> → <strong>+ New</strong>.</li>
-        <li>Select the <strong>Customer</strong>, the <strong>amount received</strong>, currency, <strong>payment mode</strong> (cash / cheque / transfer) and reference.</li>
-        <li><strong>Allocate</strong> the amount against the customer's open invoices (fully or partially). Any unallocated balance is shown.</li>
-        <li>Submit for approval; on approval the invoices' outstanding balances reduce.</li>
+        <li><strong>+ New</strong> → customer, amount received, currency, payment mode and reference. Cheque mode needs the cheque number.</li>
+        <li>Submit and get it <span class="chip c-appr">Approved</span>.</li>
+        <li><strong>Allocate</strong> the amount to the customer's confirmed invoices — in full or in part. Unallocated money stays on the voucher.</li>
       </ol>
-
-      <h2 id="payment">5.3 Payment Voucher (money out)</h2>
-      <p><span class="path">Finance ▸ Payment Vouchers</span></p>
-      <p>The mirror of a receipt voucher: record a payment <strong>to a supplier</strong>, choose the bank/payment
-        mode, and allocate it against the supplier's invoices. Submit for approval as usual.</p>
-
-      <h2 id="notes">5.4 Credit &amp; Debit Notes</h2>
-      <ul class="plain">
-        <li><strong>Credit Note</strong> — reduces what a <em>customer</em> owes (returns, corrections). <span class="path">Finance ▸ Credit Notes</span></li>
-        <li><strong>Debit Note</strong> — raises a charge against a <em>supplier</em>. <span class="path">Finance ▸ Debit Notes</span></li>
-      </ul>
-      <p>Both are created, allocated against invoices, and approved the same way as vouchers.</p>
-
-      <!-- ══ MANHOURS ══ -->
-      <h1 id="manhour">Manhours &amp; Timesheets</h1>
-      <p class="lead">Record labour hours against jobs and send them for approval — they feed job costing and analysis.</p>
-      <ol class="steps">
-        <li><strong>Download the template</strong> from <span class="path">Manhours ▸ Manhour Upload</span>.</li>
-        <li><strong>Fill it in</strong> — employee, job, date and hours for the period.</li>
-        <li><strong>Upload</strong> the completed file. The system validates the rows and creates a manhour batch.</li>
-        <li><strong>Submit for approval.</strong> Once <span class="chip c-appr">Approved</span>, the hours are costed to the job using each employee's manhour rate.</li>
-      </ol>
-      <div class="tbl-wrap"><table>
-        <tr><th>Screen</th><th>Use it to…</th></tr>
-        <tr><td><strong>Manhour Upload</strong></td><td>Download the template, upload filled timesheets, and submit the batch for approval.</td></tr>
-        <tr><td><strong>Manhour Rates</strong></td><td>Maintain the hourly cost rate per employee / category used to cost the hours.</td></tr>
-        <tr><td><strong>Employees</strong></td><td>The employee master used on timesheets.</td></tr>
-      </table></div>
-      <div class="note info"><span class="lbl">Budget-controlled, like POs</span>
-        Manhour cost is also checked against the job budget; an authorised approver can override with the
-        budget password when necessary.
+      <div class="note info"><span class="lbl">Example</span>
+        Invoices INV-0201 for 60,000 and INV-0207 for 30,000. Receipt of 70,000 approved. Allocate 60,000 to INV-0201 (now paid) and 10,000 to INV-0207
+        (20,000 still open). Allocating another 5,000 is refused — total allocations cannot exceed 70,000.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — receipt</span>
+        Allocating before approval; to another customer's invoice; to an invoice that is not confirmed; more than the voucher amount.
+        Changing an allocation on an approved voucher, revising it or cancelling it needs a reason and your password. The voucher amount cannot be reduced below what is allocated.
       </div>
 
-      <!-- ══ 6. INVENTORY ══ -->
-      <h1 id="inventory">Inventory</h1>
-      <p class="lead">Move and reconcile stock once items are received.</p>
-      <div class="tbl-wrap"><table>
-        <tr><th>Screen</th><th>Use it to…</th></tr>
-        <tr><td><strong>Stock Receipt</strong></td><td>Bring items into a store (a GRN feeds this automatically; use it for direct receipts).</td></tr>
-        <tr><td><strong>Stock Issue</strong></td><td>Issue material out of a store to a <strong>job</strong> or department (consumes against the job's budget).</td></tr>
-        <tr><td><strong>Issue Return</strong></td><td>Return previously issued material back to the store.</td></tr>
-        <tr><td><strong>Stock Transfer</strong></td><td>Move stock between stores / locations.</td></tr>
-        <tr><td><strong>Stock Adjustment</strong></td><td>Correct quantities after a physical count.</td></tr>
-        <tr><td><strong>Stock Balance</strong></td><td>View on-hand quantity and value by item / store / job.</td></tr>
-      </table></div>
-      <p>Each transaction is created, submitted and approved like the others; approved movements update the
-        on-hand balances and, where linked to a job, its consumed cost.</p>
+      <h2 id="payment">5.4 Payment Voucher (money out)</h2>
+      <p><span class="path">Finance ▸ Payment Vouchers</span> — the mirror of a receipt: supplier, amount paid, mode (cheque number for cheques),
+        approval, then allocation to the supplier's <strong>approved supplier invoices</strong> (3.9). The same allocation rules apply: same supplier,
+        not above the voucher, reason and password to change anything after approval.</p>
 
-      <!-- ══ REPORTS ══ -->
+      <h2 id="notes">5.5 Credit and Debit Notes</h2>
+      <div class="tbl-wrap"><table>
+        <tr><th></th><th>Credit Note</th><th>Debit Note</th></tr>
+        <tr><td><strong>For</strong></td><td>A <strong>customer</strong> — reduces what the customer owes (return, discount, correction)</td><td>A <strong>supplier</strong> — reduces what you owe the supplier (return, short supply, price correction)</td></tr>
+        <tr><td><strong>Entered</strong></td><td>Customer, currency, amount, credit type, reason</td><td>Supplier, currency, amount, debit type, reason</td></tr>
+        <tr><td><strong>Allocated to</strong></td><td>Confirmed customer invoices</td><td>Approved supplier invoices</td></tr>
+      </table></div>
+      <p>Both are approved first, then allocated. Revising or cancelling an approved note needs a reason and your password.</p>
+
+      <h2 id="receivables">5.6 Receivables, Payment Follow-up and Payables</h2>
+      <div class="tbl-wrap"><table>
+        <tr><th>Screen</th><th>What it shows</th></tr>
+        <tr><td><strong>Receivables</strong></td><td>Outstanding per customer (invoices less receipts and credit notes), in ageing columns (0–30, 31–60, 61–90, over 90 days by default). Click a customer for invoice-by-invoice detail and payment history.</td></tr>
+        <tr><td><strong>Payment Follow-up</strong></td><td>Notes of each collection call with the next follow-up date; follow-ups that fall due appear as alerts.</td></tr>
+        <tr><td><strong>Payables</strong></td><td>What you owe each supplier from approved supplier invoices, less payments and debit notes; click a supplier for detail.</td></tr>
+      </table></div>
+
+      <!-- ══ 6. MANHOURS ══ -->
+      <h1 id="manhour">Manhours</h1>
+      <p class="lead">Labour hours are uploaded in batches, approved, and then costed to each job under its manhour budget header.</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Screen</th><th>Use it to</th></tr>
+        <tr><td><strong>Employee</strong></td><td>The people who book hours. After saving, only the name and Active can be changed — code, type and supplier are locked so past hours stay correct.</td></tr>
+        <tr><td><strong>Manhour Rates</strong></td><td>Normal-hour (NH) rate and overtime (OT) rate, each valid from–to, for one job, for a job type, or general.</td></tr>
+        <tr><td><strong>Manhour Upload</strong></td><td>Download the template, upload a batch, submit it for approval.</td></tr>
+        <tr><td><strong>Manhour Admin</strong></td><td>Correct or delete single lines after approval (administrators).</td></tr>
+      </table></div>
+      <h3>Upload — step by step</h3>
+      <ol class="steps">
+        <li><span class="path">Manhour ▸ Manhour Upload</span> → <strong>New</strong>, set the batch date, and download the template.</li>
+        <li>One row per person per job: <code>JOBID</code>, <code>EMPID</code>, <code>NH</code> (normal hours) — required; <code>OT</code> (overtime, default 0), <code>SITE</code>,
+            <code>TYPE</code> — <code>M</code> mechanical or <code>E</code> electrical.</li>
+        <li>Upload. Rows are checked; rows with errors can be downloaded with the reason.</li>
+        <li>Save and submit for approval. On approval the rates are fixed onto every line and the cost goes to the job.</li>
+      </ol>
+      <h3>How the cost is worked out</h3>
+      <p>For each line, the rate is found by the batch date, in this order: a rate for <strong>that job</strong> → a rate for the <strong>job type</strong> → the <strong>general</strong> rate.</p>
+      <div class="note info"><span class="lbl">Worked example</span>
+        Job EC26-300005, employee welder, type M: 40 normal hours and 6 overtime hours. Rate for Enclosure jobs: NH 250, OT 375.<br>
+        Cost = 40 × 250 + 6 × 375 = 10,000 + 2,250 = <strong>12,250</strong>, counted under <strong>Manhours – Mechanical</strong>.
+        A type E line would go to Manhours – Electrical.
+      </div>
+      <div class="note warn"><span class="lbl">What the system stops — manhours</span>
+        <ul class="plain">
+          <li>Hours on a closed job; the same job, employee and date already in another active batch.</li>
+          <li><strong>Approval with no rate</strong> for a job — always a hard stop; add a rate first.</li>
+          <li>Approval that takes a job's Manhours – Mechanical or – Electrical cost over its approved budget for that header — continues only with an override reason.</li>
+          <li>Re-saving an approved batch (or one waiting for approval). Corrections go through Manhour Admin, where hours stay between 0 and 24 per line and the budget is checked again.</li>
+        </ul>
+        Uploading itself does not need an approved budget; the Manhour page warns when cost is above the job's budget.
+      </div>
+
+      <!-- ══ 7. INVENTORY ══ -->
+      <h1 id="inventory">Inventory and how issues are costed</h1>
+      <p class="lead">Stock comes in on GRNs and adjustments, sits in job stock or store stock (see 3), and goes out to jobs on issue notes.
+        All stock is counted in the item's base unit and valued in base currency.</p>
+
+      <h3>FIFO — how an issue is priced</h3>
+      <p>Each receipt is a <strong>batch</strong> with its own cost. An issue takes the <strong>oldest batch first</strong> (first in, first out). When a line needs
+        more than the oldest batch holds, the line is <strong>split</strong> into one line per batch, each at its own price.</p>
+      <div class="note info"><span class="lbl">Worked example</span>
+        MS Plate in store stock: GRN-0040 brought 10 @ 200 and later GRN-0052 brought 10 @ 250.
+        An Include-in-Costing issue of 12 to job EC26-300007 becomes two lines: 10 × 200 = 2,000 and 2 × 250 = 500. The job is charged <strong>2,500</strong>.
+        Stock left: 8 @ 250 = 2,000. The Stock Balance value always equals what is left in the batches.
+      </div>
+
+      <h3>The two issue types</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th></th><th>Include in Costing</th><th>Not Include in Costing</th></tr>
+        <tr><td><strong>Takes from</strong></td><td>Store stock (in-house stock)</td><td>The job's <strong>own job stock</strong> only</td></tr>
+        <tr><td><strong>Job cost</strong></td><td>Charged at FIFO cost, under the item's budget header</td><td>Nothing added — the PO already counted it</td></tr>
+        <tr><td><strong>Item list</strong></td><td>Only items with stock available to issue, with the quantity shown</td><td>Items the job holds</td></tr>
+      </table></div>
+      <p>When an Include-in-Costing issue needs an item that in-house jobs hold, the system takes it from the in-house job that can cover the whole quantity
+        (preferring the one whose budget header matches the item), so that a later return goes back to the same place.</p>
+
+      <h2 id="issuerequest">7.1 Issue Request</h2>
+      <p><span class="path">Inventory ▸ Issue Requests</span> — the job asks the store for material; the store's stock is <strong>reserved</strong> for it.</p>
+      <ol class="steps">
+        <li>New request → job, issue type, requested by. Add lines, or pull them from the job's approved BOM. Quantities are in the item's base unit.</li>
+        <li>Submit for approval. On approval the stock is reserved: it no longer counts as available for anyone else.</li>
+        <li>The store pulls the request into an issue note (7.2). Each issue reduces the reservation; the request becomes Partially Issued, then Issued.</li>
+      </ol>
+      <div class="note warn"><span class="lbl">Rules</span>
+        A reservation lapses after a set number of days without an issue (14 by default; each partial issue restarts the clock). The same item cannot be on
+        two lines of one request. A request cannot be made for a closed job. Whether an issue note <strong>must</strong> come from an approved request is a
+        company setting per issue type.
+      </div>
+
+      <h2 id="issuenote">7.2 Issue Note</h2>
+      <p><span class="path">Inventory ▸ Issue Notes</span> — the material actually leaves the store.</p>
+      <ol class="steps">
+        <li>New issue note → <strong>Job</strong>, <strong>Issued To</strong> and issue type (both required). Optionally choose an approved issue request.</li>
+        <li>Add lines or <strong>Pull from Request</strong>. The FIFO price fills in and a line split across batches is previewed.</li>
+        <li><strong>Confirm</strong>. Stock goes down and, for Include in Costing, the job is charged.</li>
+      </ol>
+      <div class="note warn"><span class="lbl">What the system stops — issue note</span>
+        <ul class="plain">
+          <li>More than is available: "Insufficient stock" (store) or "Insufficient job stock" (own job stock).</li>
+          <li>More than the request line still has open; a unit different from the request line.</li>
+          <li>No approved request when the issue type requires one.</li>
+          <li>Editing or cancelling a confirmed note — reverse it with an issue return.</li>
+        </ul>
+      </div>
+
+      <h2 id="issuereturn">7.3 Issue Return</h2>
+      <p><span class="path">Inventory ▸ Issue Returns</span> — unused material comes back. Choose a confirmed issue note, enter the quantity per line (in the issue line's
+        unit), and submit for approval / confirm with your password. The stock goes back to the pool it came from at the cost it left with; for an Include-in-Costing
+        issue the job's cost goes down by the same amount.</p>
+      <div class="note info"><span class="lbl">Example</span>
+        From the plate issue above, 2 plates come back from the 250 batch. Stock +2 @ 250; job cost −500, from 2,500 to 2,000.
+      </div>
+
+      <h2 id="transfer">7.4 Stock Transfer</h2>
+      <p><span class="path">Inventory ▸ Stock Transfer</span> — moves job stock from one job to another (e.g. surplus plates from a finished job to a new one).</p>
+      <ul class="plain">
+        <li>From job and To job (must differ) and a <strong>reason</strong> are required. Lines are in the base unit, up to the source job's available stock, at the source job's batch cost.</li>
+        <li>Submit for approval; on final approval the transfer is executed and shows <span class="chip c-appr">Completed</span>.</li>
+      </ul>
+
+      <h2 id="adjustment">7.5 Stock Adjustment</h2>
+      <p><span class="path">Inventory ▸ Stock Adjustment</span> — corrects stock after a count, or loads opening stock.</p>
+      <ol class="steps">
+        <li>New adjustment with a reason. Lines: item, quantity (+ to add, − to remove, never zero) and unit cost for additions. Lines can be imported.</li>
+        <li>Submit for approval. On approval it is <strong>posted</strong>: additions become new store-stock batches; removals take the oldest batches first.</li>
+      </ol>
+      <div class="note warn"><span class="lbl">What the system stops — adjustment</span>
+        Service or other non-stock items; an adjustment that would make any stock negative; editing once posted (only Draft or Rejected can be edited).
+      </div>
+
+      <h2 id="invgrn">7.6 Inventory GRN (stock receipts)</h2>
+      <p><span class="path">Inventory ▸ Inventory GRN</span> — every stock receipt. Each received procurement GRN creates one automatically. A receipt can also be made
+        directly for the store or for a job purchase (job number required). Cancelling one needs a reason and your password; one that came from a GRN can only be reversed
+        through that GRN (cancel or unregister).</p>
+
+      <h2 id="stockviews">7.7 Stock screens</h2>
+      <div class="tbl-wrap"><table>
+        <tr><th>Screen</th><th>What it shows</th></tr>
+        <tr><td><strong>Stock Balance</strong></td><td>Per item: on hand, job stock, store stock, reserved, available (store stock − reserved), FIFO unit cost and stock value. Click the value to see the batches that make it up.</td></tr>
+        <tr><td><strong>Stock by Job</strong></td><td>Per job: what was received, issued and is still held, with FIFO cost.</td></tr>
+        <tr><td><strong>Stock Revaluations</strong></td><td>Each time a received PO line's price was amended: the GRNs revalued, the change in stock value, and the amount charged or credited to jobs for stock already issued.</td></tr>
+        <tr><td><strong>Stock Alerts</strong></td><td>Items Below Min, Below Reorder, at Zero Stock or Overstock, from the variant levels (2.3).</td></tr>
+        <tr><td><strong>Item Price Analysis</strong></td><td>Purchase prices of an item across POs and suppliers, to check a quote.</td></tr>
+      </table></div>
+
+      <!-- ══ 8. REPORTS ══ -->
       <h1 id="reports">Reports</h1>
-      <p class="lead">Read-only screens that summarise data across the system. Most let you filter by date,
-        job, customer or supplier, and export or print the result.</p>
+      <p class="lead">Read-only lists with filters (dates, job, job type, supplier, customer) and export. Grouped as in the Reports menu:</p>
       <div class="tbl-wrap"><table>
-        <tr><th>Report</th><th>Shows</th></tr>
-        <tr><td><strong>Job Analysis</strong></td><td>Budget vs committed vs actual cost per job and category, with variance.</td></tr>
-        <tr><td><strong>Customer Receivables</strong></td><td>Outstanding invoices per customer, with ageing buckets.</td></tr>
-        <tr><td><strong>Payables</strong></td><td>Amounts owed to suppliers.</td></tr>
-        <tr><td><strong>Payment Follow-up</strong></td><td>Invoices due / overdue, to chase for collection.</td></tr>
-        <tr><td><strong>Stock by Job</strong></td><td>Material received, issued and on-hand per job.</td></tr>
-        <tr><td><strong>Vendor Scorecard</strong></td><td>Supplier performance — delivery, price and reliability.</td></tr>
-        <tr><td><strong>Receipt / Voucher reports</strong></td><td>Money received and paid over a chosen period.</td></tr>
+        <tr><th>Group</th><th>Reports</th></tr>
+        <tr><td><strong>Procurement</strong></td><td>Purchase Orders · PO Report – Item Lines · Purchase Requests · GRN · GRN Unregistration · Service Receipts · Return to Vendor · BOM · Supplier Invoices · Payment Vouchers · Open PO / Pending GRN · Vendor Scorecard (on-time delivery and rejection rates, with green/amber limits)</td></tr>
+        <tr><td><strong>Inventory</strong></td><td>Issue Notes · Issue Returns · Item Ledger · Stock Balance · Job – Product Overview · Inventory GRN · Stock Adjustment · In-House Stock · Issue Details · Issue Return Details · Purchase Details</td></tr>
+        <tr><td><strong>Job Costing</strong></td><td>Jobs · Backlog (BOM to PR, PO to GRN) · Job Budget Variance</td></tr>
+        <tr><td><strong>Finance</strong></td><td>Invoices · Receipt Vouchers · Credit Notes · Debit Notes</td></tr>
+        <tr><td><strong>Manhour</strong></td><td>Manhour Report</td></tr>
       </table></div>
 
-      <!-- ══ 7. PRINTING ══ -->
+      <!-- ══ 9. PRINTING ══ -->
       <h1 id="printing">Printing Documents</h1>
       <ol class="steps">
-        <li>Open any document (Invoice, PO, GRN, Voucher…) and click <strong>Print</strong> in the top-right.</li>
-        <li>A print preview opens in the selected layout. Click <strong>Print / Save as PDF</strong>.</li>
-        <li>In the browser dialog, choose your printer — or <strong>“Save as PDF”</strong> to keep an electronic copy.</li>
+        <li>Open the document (PO, PR, GRN, Free Issue GRN, Issue Note, Issue Return, Invoice, Delivery Note, Receipt / Payment Voucher, Credit / Debit Note) and click <strong>Print</strong>.</li>
+        <li>A preview opens in the company's chosen layout. Click <strong>Print</strong> and pick a printer or <strong>Save as PDF</strong>.</li>
       </ol>
-      <div class="note tip"><span class="lbl">One layout per document</span>
-        Which print layout each document uses is set centrally by an administrator (see §8), so every user
-        prints the same, approved design. A <span class="chip c-draft">Draft</span> document prints with a
-        “PREVIEW / DRAFT” watermark until it is approved.
-      </div>
+      <p>Which layout each document uses, and the tax label printed (GST or VAT), are set once by the administrator so everyone prints the same design.</p>
 
-      <!-- ══ 8. ADMIN ══ -->
+      <!-- ══ 10. ADMIN ══ -->
       <h1 id="admin">Settings <span style="font-size:15px;color:var(--muted);font-weight:400;">(administrators)</span></h1>
-      <p class="lead">Admin-only screens that shape how the system behaves for everyone.</p>
       <div class="tbl-wrap"><table>
-        <tr><th>Setting</th><th>Controls</th></tr>
-        <tr><td><strong>Company Settings</strong></td><td>Company profile &amp; logo, addresses, <strong>bank accounts</strong> (printed on invoices), and <strong>Print Formats</strong> (the active layout per document type).</td></tr>
-        <tr><td><strong>Document Series</strong></td><td>Numbering (prefix, next number) for each document type.</td></tr>
-        <tr><td><strong>Document Status</strong></td><td>The statuses, colours and allowed transitions per module.</td></tr>
-        <tr><td><strong>Approval Policies</strong></td><td>Levels, approvers (role/user), amount bands and delegates that drive the approval routing.</td></tr>
-        <tr><td><strong>Users, Roles &amp; Permissions</strong></td><td>Who can access which screens and actions.</td></tr>
-        <tr><td><strong>SMTP / Email Alerts</strong></td><td>Outgoing email server and automated notifications.</td></tr>
+        <tr><th>Screen</th><th>Controls</th></tr>
+        <tr><td><strong>Company Settings</strong></td><td>Company profile, logo, addresses, bank accounts printed on documents, print layouts.</td></tr>
+        <tr><td><strong>Document Series</strong></td><td>Prefix and next number per document type. <code>{YYYY}</code> or <code>{YY}</code> in a prefix is replaced by the year.</td></tr>
+        <tr><td><strong>Document Statuses</strong></td><td>Status names and colours per module.</td></tr>
+        <tr><td><strong>Approval Policies</strong></td><td>Policies, amount bands, job types, levels, approvers and delegates (section 4).</td></tr>
+        <tr><td><strong>All Approvals</strong></td><td>Every approval in progress, for follow-up.</td></tr>
+        <tr><td><strong>Password Manage · Change Password</strong></td><td>Budget passwords for roles; your own login password.</td></tr>
+        <tr><td><strong>User Groups · Email Alerts · Alert Logs</strong></td><td>Who receives which automatic email (overdue invoices, pending approvals, budget, follow-ups), and what was sent.</td></tr>
+        <tr><td><strong>Login History · Error Log</strong></td><td>Who signed in and when; system errors for support.</td></tr>
+        <tr><td><strong>Dashboard Roles</strong></td><td>Which dashboard panels each role sees.</td></tr>
+        <tr><td><strong>User Management</strong></td><td>Users, Roles, Assign Roles, Role Permissions (menus, tabs and buttons per role), Menu Management.</td></tr>
+        <tr><td><strong>Admin Panel</strong></td><td>Company switches: approved suppliers only on PO, PO budget tolerance percent, PO amend re-approval tolerance, price-variance warning levels, issue types that need an issue request and reservation days, in-house PR roles, credit-hold check interval, login lockout. Also lookup lists (job types, budget headers, BOM sections, units). <strong>Country</strong> list under Admin.</td></tr>
       </table></div>
-      <div class="note info"><span class="lbl">Branding &amp; login</span>
-        The sign-in screen (logo, colours, welcome text, loader) is driven by the client's branding
-        configuration and can be changed without reinstalling the application.
+      <div class="note warn"><span class="lbl">Settings change everyone's work</span>
+        A switch changes the rule for every user from that moment. Note the reason when you change one, and tell the users affected.
       </div>
 
-      <!-- ══ 9. REFERENCE ══ -->
+      <!-- ══ 11. REFERENCE ══ -->
       <h1 id="reference">Status Reference</h1>
       <div class="tbl-wrap"><table>
         <tr><th>Status</th><th>Meaning</th></tr>
-        <tr><td><span class="chip c-draft">Draft</span></td><td>Editable; not yet submitted.</td></tr>
-        <tr><td><span class="chip c-pend">Pending</span></td><td>Awaiting the current approver.</td></tr>
-        <tr><td><span class="chip c-prog">In Progress</span></td><td>Partly approved; more levels remain.</td></tr>
-        <tr><td><span class="chip c-appr">Approved</span> / <span class="chip c-appr">Confirmed</span></td><td>Fully approved; active.</td></tr>
-        <tr><td><span class="chip c-back">Sent Back</span></td><td>Returned for correction.</td></tr>
-        <tr><td><span class="chip c-rej">Rejected</span></td><td>Declined; closed.</td></tr>
-        <tr><td><span class="chip c-canc">Cancelled</span></td><td>Withdrawn / void.</td></tr>
+        <tr><td><span class="chip c-draft">Draft</span></td><td>Editable; no effect yet. Also where a sent-back document returns.</td></tr>
+        <tr><td><span class="chip c-pend">Pending Level N</span></td><td>Waiting for level N approvers.</td></tr>
+        <tr><td><span class="chip c-appr">Approved</span> / <span class="chip c-appr">Confirmed</span></td><td>Final and in effect.</td></tr>
+        <tr><td><span class="chip c-prog">Partial</span> / <span class="chip c-appr">Received</span></td><td>PO partly / fully received; GRN received into stock.</td></tr>
+        <tr><td><span class="chip c-appr">Invoiced</span></td><td>GRN or service receipt included on a posted supplier invoice.</td></tr>
+        <tr><td><span class="chip c-appr">Posted</span> / <span class="chip c-appr">Completed</span></td><td>Adjustment, RTV or supplier invoice posted; stock transfer executed.</td></tr>
+        <tr><td><span class="chip c-rej">Rejected</span></td><td>Refused by an approver.</td></tr>
+        <tr><td><span class="chip c-canc">Cancelled</span> / <span class="chip c-canc">Closed</span></td><td>Withdrawn, or finished with nothing more to come.</td></tr>
+        <tr><td>Job: <span class="chip c-appr">Active</span> <span class="chip c-pend">Waiting</span> <span class="chip c-prog">Freezed</span> <span class="chip c-appr">Completed</span> <span class="chip c-rej">Cancelled</span></td><td>Freezed, Completed and Cancelled jobs are closed to new transactions until revised.</td></tr>
       </table></div>
-
       <div class="note tip"><span class="lbl">Golden rule</span>
-        If you're ever unsure, check the <strong>status badge</strong> and the document's <strong>Approval</strong>
-        tab — together they tell you exactly where a document is and who needs to act next.
+        If a document will not do what you expect, read the message: it says which rule stopped it and what to do first. The status badge and the
+        Approval tab tell you where a document is and who must act next.
       </div>
 
     </div>
 
     <footer>
-      ERP User Manual · Version 4.8 · July 2026 · This document describes standard workflows; screens and
-      fields available to you depend on your assigned role and your company's configuration.
+      ERP User Manual · Version 5.0 · 3 December 2026 · Screens and buttons available to you depend on your roles and on your company's settings.
     </footer>
   </main>
 </div>
+
 
 <script>
   // Mobile nav toggle

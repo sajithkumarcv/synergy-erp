@@ -620,6 +620,24 @@ namespace ERPWEB.Controllers.Job
             }
         }
 
+        // GET /api/job/{jobId}/customer-lock — { isLocked, usedOn }
+        // The customer can change only while the job has no transactions (patch 0037, TR_Job_CustomerLock).
+        [HttpGet("{jobId}/customer-lock")]
+        public async Task<IActionResult> GetCustomerLock(string jobId)
+        {
+            try
+            {
+                var row = await _dbcon.QueryFirstOrDefaultAsync<dynamic>("sp_GetJobCustomerLock", new { JobId = jobId });
+                if (row == null) return Ok(new { isLocked = false, usedOn = (string?)null });
+                return Ok(new { isLocked = (bool)row.IsLocked, usedOn = (string?)row.UsedOn });
+            }
+            catch (Exception ex)
+            {
+                await _dbcon.WriteLog(ex, controller: "Job", action: "GetCustomerLock", requestPath: HttpContext.Request.Path);
+                return StatusCode(500, new { message = "Error checking the job customer lock." });
+            }
+        }
+
         // GET /api/job/{jobId}/approval-readiness
         // Returns a checklist of requirements that must be met before the job can
         // be submitted for approval (Engineers, Terms, Documents, Meta, Finance).
