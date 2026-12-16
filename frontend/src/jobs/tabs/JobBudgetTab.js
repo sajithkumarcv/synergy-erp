@@ -10,6 +10,7 @@ import AmountInput from '../../common/AmountInput';
 import AlertModal from '../../common/AlertModal';
 import ConfirmModal from '../../common/ConfirmModal';
 import BudgetImportModal from './BudgetImportModal';
+import { JobPoBudgetStrip } from '../../procurement/po/BudgetStrip';
 import { fmtPrice } from '../../common/fmtPrice';
 
 // ── Variance colour ───────────────────────────────────────────
@@ -838,6 +839,17 @@ const JobBudgetEditor = ({ job }) => {
                 ))}
             </div>
 
+            {/* ── Left to order on POs (same figures as the PO screens and approval) ── */}
+            {setBudgetCount > 0 && !header.isHistorical && (
+                <JobPoBudgetStrip
+                    jobId={job.jobId}
+                    categories={rows.filter(r => r.budgetedAmount > 0).map(r => ({ id: r.costCategoryId, name: r.categoryName }))}
+                    currency={baseCurrencyCode}
+                    refreshKey={`${header.currentRvNo}|${header.isApproved}|${totalActual}`}
+                    style={{ marginBottom: 16 }}
+                />
+            )}
+
             {/* ── Hints ── */}
             {!jobOpen && (
                 <div style={{ marginBottom: 16, padding: '10px 14px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 7, fontSize: 12.5, color: '#334155' }}>
@@ -1254,6 +1266,16 @@ const JobBudgetSummaryTab = ({ job }) => {
                     </button>
                 )}
             </div>
+
+            {setRowsN > 0 && (
+                <JobPoBudgetStrip
+                    jobId={job.jobId}
+                    categories={rows.filter(r => r.budgetedAmount > 0).map(r => ({ id: r.costCategoryId, name: r.categoryName }))}
+                    currency={baseCurrencyCode}
+                    refreshKey={`${header.currentRvNo}|${header.isApproved}|${totalActual}`}
+                    style={{ marginBottom: 12 }}
+                />
+            )}
 
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
                 <thead>

@@ -6,6 +6,7 @@ import { useCurrentUser } from '../../../AuthContext';
 import { useLookup } from '../../../LookupContext';
 import { usePermission } from '../../../PermissionContext';
 import { fmt, fmtPrice, fmtDate } from '../../procurementConstants';
+import BudgetStrip from '../BudgetStrip';
 import { useFieldConfig } from '../../../FieldConfigContext';
 import AmountInput from '../../../common/AmountInput';
 import LastPurchaseModal from '../../../common/LastPurchaseModal';
@@ -1255,6 +1256,11 @@ const PoLinesTab = ({ po, onRefresh, initialPrId }) => {
                         </button>
                     )}
                 </div>
+
+                {hasJob && po.expenseCategoryId && (
+                    <BudgetStrip jobId={po.jobId} categoryId={po.expenseCategoryId} poId={po.poId}
+                        refreshKey={`${lines.length}|${grandTotal}|${po.status}`} style={{ margin: '0 0 10px' }} />
+                )}
 
                 {/* ── Delivery progress (value-based) ── */}
                 {lines.length > 0 && (

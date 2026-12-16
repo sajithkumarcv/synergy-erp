@@ -35,6 +35,12 @@
   transition: background 0.3s ease;
 }
 
+/* USA Liberty theme: red-white-blue ribbon under the header */
+[data-theme="usa-liberty"] .erp-header {
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #b31942 0 33.3%, #ffffff 33.3% 66.6%, #b31942 66.6% 100%) 1;
+}
+
 /* Two logos on the header: fixed PMS product mark + per-company brand logo.
    White chips so a dark logo stays visible on any brand colour. */
 .erp-logo-chip {
@@ -562,5 +568,6 @@
   /* 16px inputs stop iOS Safari zooming in when a field is focused */
   .erp-main input:not([type=checkbox]):not([type=radio]),
   .erp-main select, .erp-main textarea,
+  .pf-panel .pf-input,
   .erp-filterpanel input, .erp-filterpanel select { font-size: 16px; }
 }

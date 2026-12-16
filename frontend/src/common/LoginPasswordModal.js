@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import '../procurement/Procurement.css';
 
 /**
@@ -24,7 +25,9 @@ const LoginPasswordModal = ({ title = 'Confirm Action', message, onConfirm, onCl
         onConfirm(password.trim());
     };
 
-    return (
+    // Drawn at page level: inside a sticky bar (My Approvals bulk bar) the panel would stay
+    // under the phone's floating Filters button, which then covers Confirm.
+    return ReactDOM.createPortal(
         <div className="pf-overlay">
             <div className="pf-panel" style={{ maxWidth: 420 }}>
                 <div className="pf-header">
@@ -61,7 +64,8 @@ const LoginPasswordModal = ({ title = 'Confirm Action', message, onConfirm, onCl
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

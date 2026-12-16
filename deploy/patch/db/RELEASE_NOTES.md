@@ -1,5 +1,15 @@
 # Synergy release notes (newest first)
 
+## Patch 0044, ELITE UAE only: new company (kit 20261212_ELITE, prepared, not delivered)
+- ELITEUAEERP = SYNERPUAE (01 Dec backup) + all patches of live UAE, transactions, customers, suppliers and users cleared (Sajith + Prabhu kept); items, PO terms, roles, settings as UAE.
+- Open: ELITE company details and logo, old data migration. Licence needs --reset-stamp.
+
+## Patch 0043, USA only: new company Synergy USA (kit 20261211_USA, prepared, not delivered)
+- **Request:** new Synergy branch in the USA, same system, only address and currency changed.
+- **Done:** SYNERPUSA = copy of SYNERP (all general patches to 0037), transactions cleared, document and job numbers restarted (x00001), USD base currency with rates re-based from INR, users Sajith + Prabhu only, customers and suppliers cleared, items and PO terms kept, UAE logo, email sender SYNERGY USA, new theme USA Liberty (web build) and login branding synergy-usa.
+- **Delivery:** database as a backup restored by `sql/01_restore_SYNERPUSA.sql`, sites by `scripts/Setup-SynergyUSA.ps1` (copies UAE settings, uae -> usa), then licence and nightly backup. India and UAE untouched.
+- **Open:** company name, address, tax number, bank, tax label, man-hour rate and PO terms 2/4/6 still carry India wording until the USA details arrive.
+
 ## Patch 0038, UAE only: new roles (separate from the 2026-12-01 delivery)
 - **Request (UAE):** roles Quality Engineer, Quality Manager, Admin Assistant, HR Coordinator, Admin Coordinator.
 - **Done:** four new roles, each with the same menus, actions and dashboard as the role it copies: Quality Engineer = Engineer (ENG-L1), Quality Manager = Project Manager (PROJ_MNGR_L1), Admin Assistant and HR Coordinator = Admin Coordinator (ADMIN_CORD). Admin Coordinator already existed and is not touched.
@@ -240,3 +250,9 @@
 
 ## Patch 0041, India only: service items received after 01 Dec (follow-up to 0018)
 Stock of ITM-0384916, 155011 and 1275 (three services) is taken out with ledger rows SVC-CORR-20261209. Items 1276, 1277, 1278, 1279 (PVC pipe, PVC elbow, copper pipe, ODU stand) change from Service to Material and keep their stock. Service-type items still marked stockable (ITM-038507, ITM-038508, ITM-038551) are no longer marked stockable. Refuses to run on any database except SYNERPINDIA. Run the whole file once; safe to re-run.
+
+## Patch 0042, India only: attenuator items are not stock (client answer 2026-12-10)
+Stock of the 13 attenuator subcontract items held back in 0018 (10005, 10006, 10007, 10008, 10009, 10011, 10012, 10013, 10014, 10015, 10016, 10017, 155002) is taken out with ledger rows SVC-CORR-20261210, and they are no longer marked stockable. Needs 0041. Refuses to run on any database except SYNERPINDIA. Run the whole file once; safe to re-run.
+
+## Patch 0042, India and UAE: tasks for suppliers already waiting for approval
+Patch 0004 creates the finance task "Approve supplier X" only when a supplier is added unapproved, loses approval or is made active again. Suppliers that were already waiting before 0004 got no task. This patch creates the same task (same text, same finance users, same log entry) for each active unapproved supplier that has no open task. Run once in each company database; safe to re-run.

@@ -14,6 +14,7 @@ import ApprovalHistoryModal from '../../common/ApprovalHistoryModal';
 import { useApprovalLevels, pendingLevelCode } from '../../common/useApprovalLevels';
 import PoInfoModal from './PoInfoModal';
 import SupplierComplianceWarning from './SupplierComplianceWarning';
+import BudgetStrip from './BudgetStrip';
 import LookupSelect from '../../common/LookupSelect';
 import { ColFilter, applyColFilters, matchNote } from '../../common/GridColumnFilter';
 
@@ -326,6 +327,7 @@ const PoForm = ({ onClose, onSaved }) => {
                             </span>
                         </div>
                     </div>
+                    <BudgetStrip jobId={form.jobId} categoryId={form.expenseCategoryId} style={{ marginBottom: 10 }} />
 
                     <FormSection label="Supplier" />
                     <SupplierComplianceWarning supplierId={form.supplierId} />

@@ -70,6 +70,8 @@
 /* ── Action buttons ── */
 .pr-act-btn, .po-act-btn { background: none; border: 1px solid var(--side-border, #dde3ec); border-radius: 4px; padding: 3px 9px; font-size: 11px; cursor: pointer; color: var(--side-text, #475569); margin-right: 3px; transition: all .12s; vertical-align: middle; }
 .pr-act-btn:last-child, .po-act-btn:last-child { margin-right: 0; }
+/* Dark themes: the light button text needs its own dark background, the card behind can be white */
+[data-theme$="-dark"] .pr-act-btn, [data-theme$="-dark"] .po-act-btn { background: var(--side-bg); }
 .pr-act-open:hover, .po-act-open:hover { background: var(--primary-light, #e8f0fb); border-color: var(--primary, #2e5fa3); color: var(--primary, #2e5fa3); }
 .pr-act-del, .po-act-del { color: #dc2626; border-color: #fecaca; }
 .pr-act-del:hover, .po-act-del:hover { background: #fee2e2; }

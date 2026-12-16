@@ -8,6 +8,7 @@ import AmountInput from '../common/AmountInput';
 import AlertModal from '../common/AlertModal';
 import ConfirmModal from '../common/ConfirmModal';
 import PoPrintModal            from '../procurement/po/PoPrintModal';
+import { JobPoBudgetStrip }    from '../procurement/po/BudgetStrip';
 import IssueNotePrintModal     from '../inventory/issue/IssueNotePrintModal';
 import IssueReturnPrintModal   from '../inventory/issuereturn/IssueReturnPrintModal';
 import InvoicePrintModal       from '../invoice/InvoicePrintModal';
@@ -1706,6 +1707,16 @@ const JobOverview = () => {
                                 );
                             })}
                         </div>
+
+                        {setBudgetCount > 0 && (
+                            <JobPoBudgetStrip
+                                jobId={selectedJobId}
+                                categories={budgetRows.filter(r => r.budgetedAmount > 0 && !r.isUnallocated).map(r => ({ id: r.costCategoryId, name: r.categoryName }))}
+                                currency={baseCurrencyCode}
+                                refreshKey={`${currentRvNo}|${budgetApproved}|${budTotalPo}`}
+                                style={{ marginBottom: 20 }}
+                            />
+                        )}
 
                         {/* No-budget hint */}
                         {budgetCanEdit && setBudgetCount === 0 && !budgetLoading && budgetRows.length > 0 && (
