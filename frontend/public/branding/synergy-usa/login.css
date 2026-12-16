@@ -1,0 +1,86 @@
+/* Synergy USA login - stars and stripes accents on the aurora layout.
+   Loaded last by branding.js (brand.json "customCss"), no rebuild needed. */
+
+/* Navy panel: star canton top-left, red/white stripes at the bottom */
+.login-aurora .au-panel {
+  background: linear-gradient(158deg, #051a38 0%, #0a3161 70%, #0d3b74 118%);
+}
+.login-aurora .au-panel::before {          /* star canton */
+  content: ""; position: absolute; top: 0; left: 0; width: 62%; height: 46%;
+  pointer-events: none; z-index: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.75) 1.3px, transparent 1.7px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(120% 110% at 0% 0%, #000 35%, transparent 75%);
+          mask-image: radial-gradient(120% 110% at 0% 0%, #000 35%, transparent 75%);
+}
+.login-aurora .au-panel::after {           /* stripes band */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44%;
+  pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(180deg,
+      rgba(191,10,48,.78) 0 16px, rgba(255,255,255,.16) 16px 32px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 45%, #000 100%);
+          mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 45%, #000 100%);
+}
+.login-aurora .au-motif { opacity: .18; }
+
+.login-aurora .au-eyebrow { color: #ffffff; }
+.login-aurora .au-eyebrow::before {
+  content: "\2605"; width: auto; height: auto; background: none;
+  color: #e8314f; opacity: 1; font-size: 13px;
+}
+.login-aurora .au-mark { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+.login-aurora .au-mark svg { color: #ff5a73; opacity: 1; }
+
+/* Card: red-white-blue ribbon on top */
+.login-aurora .au-card { overflow: hidden; }
+.login-aurora .au-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: linear-gradient(90deg, #b31942 0 33.3%, #ffffff 33.3% 66.6%, #0a3161 66.6% 100%);
+  box-shadow: 0 1px 0 rgba(10,49,97,.15);
+}
+.login-aurora .au-stage::before {
+  background: radial-gradient(circle, rgba(10,49,97,.30), transparent 70%);
+}
+.login-aurora .au-stage::after {
+  background: radial-gradient(circle, rgba(179,25,66,.22), transparent 70%);
+}
+
+/* Sign-in button: navy, red on hover */
+.login-aurora .au-card .login-submit {
+  background: linear-gradient(135deg, #0a3161, #123f7a);
+  box-shadow: 0 12px 26px -10px rgba(10,49,97,.65);
+}
+.login-aurora .au-card .login-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b31942, #c8284f);
+  box-shadow: 0 16px 32px -10px rgba(179,25,66,.6);
+  filter: none;
+}
+.login-aurora .au-card .login-link { color: #b31942; }
+
+/* USA background, painted in one stack (top first):
+   skyline -> navy fade -> red/white stripes -> navy base.
+   (Replaces the ::after stripes band so the skyline stays in front.) */
+.login-aurora .au-panel {
+  background:
+    url("skyline.svg") center bottom / 100% auto no-repeat,
+    linear-gradient(180deg, #08295a 0%, #0a3161 50%, rgba(10,49,97,.55) 72%, rgba(10,49,97,.15) 100%),
+    repeating-linear-gradient(180deg, #bf0a30 0 16px, #e9edf5 16px 32px),
+    #0a3161;
+}
+.login-aurora .au-panel::after { content: none; }
+.login-aurora .au-panel-foot {
+  color: rgba(255,255,255,.88);
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+
+/* Form side: faint large star watermark */
+.login-aurora .au-stage {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon fill='%230a3161' fill-opacity='.05' points='50,4 61,38 97,38 68,59 79,94 50,72 21,94 32,59 3,38 39,38'/%3E%3C/svg%3E")
+      right -60px bottom -60px / 420px 420px no-repeat,
+    var(--au-bg);
+}
+
+/* keep the footer line above the skyline (skyline height = ~32% of panel width) */
+@media (min-width: 861px) {
+  .login-aurora .au-panel { padding-bottom: 31%; }
+}

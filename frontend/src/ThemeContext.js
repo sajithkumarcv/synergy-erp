@@ -184,6 +184,53 @@ export const THEMES = {
     '--fp-border':          '#c8e6d6',
   },
 
+  'usa-liberty': {
+    name:        'USA Liberty',
+    description: 'Old Glory navy with flag red — Synergy USA',
+    preview:     ['#0a3161', '#f1f4f9', '#b31942'],
+
+    // Header — navy
+    '--header-bg':          '#0a3161',
+    '--header-text':        '#ffffff',
+    '--header-sub':         '#a9bfdd',
+    '--header-logo-bg':     '#ffffff',
+    '--header-logo-color':  '#0a3161',
+    '--header-btn-bg':      'rgba(255,255,255,0.14)',
+    '--header-btn-border':  'rgba(255,255,255,0.28)',
+
+    // Sidebar — cool white, red active marker
+    '--side-bg':            '#f1f4f9',
+    '--side-border':        '#d5ddea',
+    '--side-text':          '#33476a',
+    '--side-active-bg':     '#e3e9f3',
+    '--side-active-text':   '#0a3161',
+    '--side-active-border': '#b31942',
+    '--side-header-text':   '#0a3161',
+    '--side-sub-bg':        '#f7f9fc',
+
+    // Main content
+    '--main-bg':            '#f6f8fb',
+    '--main-text':          '#1f2d45',
+
+    // Primary accent — navy
+    '--primary':            '#0a3161',
+    '--primary-hover':      '#072349',
+    '--primary-light':      '#dde6f3',
+    '--primary-light-text': '#0a3161',
+
+    // Secondary accent — flag red
+    '--teal':               '#b31942',
+    '--teal-hover':         '#931434',
+    '--teal-light':         '#fbe4ea',
+
+    // Filter panel
+    '--fp-bg':              '#f4f6fa',
+    '--fp-header-bg':       '#0a3161',
+    '--fp-group-bg':        '#e9eef6',
+    '--fp-group-hover':     '#dde6f3',
+    '--fp-border':          '#d5ddea',
+  },
+
   'apt-teal': {
     name:        'APT Teal',
     description: 'Deep teal with emerald accents — matches the login page',

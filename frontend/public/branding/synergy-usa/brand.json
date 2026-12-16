@@ -1,0 +1,47 @@
+{
+  "layout": "aurora",
+  "appName": "Synergy",
+  "tagline": "USA Edition",
+  "title": "Synergy — U.S.A.",
+  "welcome": "Welcome",
+  "headline": "Built for American operations.",
+  "blurb": "Procurement, inventory and job costing in US dollars — one workspace for the Synergy USA team.",
+  "logo": "SynLogo.png",
+  "logoWordmark": true,
+  "version": "v4.8.2 · build 2026.12",
+  "features": [
+    "Procurement & Inventory",
+    "Job Costing in USD",
+    "Real-time Reporting"
+  ],
+  "footer": "© {year} Synergy — U.S.A.",
+  "text": {
+    "signInTitle": "Welcome",
+    "signInSubtitle": "Sign in to your Synergy USA workspace.",
+    "resetTitle": "Reset Password",
+    "resetSubtitle": "Enter your account email and we will send you a reset link"
+  },
+  "loader": {
+    "flag": [
+      "#b31942",
+      "#ffffff",
+      "#0a3161",
+      "#b31942"
+    ],
+    "text": "Loading workspace"
+  },
+  "colors": {
+    "primary": "#0a3161",
+    "primary-hover": "#072349",
+    "primary-ring": "rgba(10,49,97,0.18)",
+    "secondary": "#b31942",
+    "panel-a": "#051a38",
+    "panel-b": "#0a3161",
+    "panel-glow": "#ffffff",
+    "panel-bg": "linear-gradient(160deg, #051a38 0%, #0a3161 118%)",
+    "page-bg": "#f5f7fb",
+    "card-bg": "#ffffff",
+    "title": "#0a3161"
+  },
+  "customCss": "login.css"
+}
